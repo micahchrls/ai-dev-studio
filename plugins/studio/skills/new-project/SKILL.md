@@ -57,9 +57,10 @@ Create `<studio root>/vault/<Name>.md` from `vault/Templates/Project.md`: fill `
 
 ## 7. Hand off to discovery
 
-Tell the user what was created (folder, overlay output, vault note, repo URL or the command to create it) and the next two steps, in order:
+Tell the user what was created (folder, overlay output, vault note, repo URL or the command to create it) and the next steps, in order:
 
 1. Open a new Claude Code session in the project folder and run `/studio:setup-matt-pocock-skills` (choose GitHub Issues).
 2. Run `/studio:grill-with-docs` to interview the idea into a shared design, then `/studio:to-spec` and `/studio:to-tickets`.
+3. Once the first slice runs locally, run `/run-skill-generator` once. It records how to launch the app, so `/verify` can check user-facing changes before each PR.
 
 A new session matters: it loads the project's own `CLAUDE.md`, `.claude/settings.json` and Boost/Expo tooling, which this session cannot see.

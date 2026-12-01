@@ -1,6 +1,6 @@
 {
   "name": "studio",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Studio workflow: one-command project scaffolding (/studio:new-project), spec-to-tickets planning skills, a studio-researcher agent and a git safety hook.",
   "license": "MIT",
   "keywords": [
