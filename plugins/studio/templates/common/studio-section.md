@@ -7,7 +7,7 @@
 - A good test fails when the behaviour breaks and still passes when only the internals change. Report a test that doesn't.
 - Run the test, type-check and lint commands above before saying a task is done. For user-facing changes, also run `/verify` on the running app before the PR.
 - Code-level decisions go in `docs/adr/` (format from `/studio:domain-modeling`); domain terms go in `GLOSSARY.md`.
-- A mistake made twice gets the strongest guard that fits: a type, lint, CI check or hook first, then a test. Add a line under Gotchas only when none of those can catch it. Keep this file under 200 lines; never describe architecture Claude can read from the code.
+- A mistake made twice gets a type, lint or CI check if one can catch it cheaply, otherwise a test, otherwise a line under Gotchas. Show the check fails on the real mistake. Hooks are only for rules that must hold every time. Keep this file under 200 lines; never describe architecture Claude can read from the code.
 
 ## Gotchas
 
