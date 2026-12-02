@@ -14,9 +14,10 @@ A solo developer's software studio. Every session under `projects/` inherits thi
 | Size | Process |
 |---|---|
 | Spike | Throwaway branch. No ticket, no tests required. Delete or rewrite before merging anything. |
-| Small change (one session) | GitHub issue with acceptance criteria → plan mode → one failing test → code → `/code-review` → PR. |
-| Feature (several sessions) | `/studio:grill-with-docs` → `/studio:to-spec` → `/studio:to-tickets` → per ticket: plan, TDD, review, PR. |
+| Small change (one session) | GitHub issue → plan mode → `intent/<issue>-<slug>/plan.md` with acceptance criteria → one failing test → code → `/code-review` → PR. |
+| Feature (several sessions) | `/studio:grill-with-docs` → `/studio:to-intent` → `/studio:to-spec` → you merge the planning PR → `/studio:to-tickets` → per ticket: plan, TDD, `/code-review` + `spec-reviewer`, PR. |
 
+- The foundation is Anthropic's AI-native SDLC playbook: intent → spec → plan as files in each project's `intent/<slug>/` (vault ADR studio-0011). Pocock skills produce them; superpowers builds from them.
 - Start new apps with `/studio:new-project`.
 - Build loop: superpowers skills (`writing-plans`, `executing-plans`, `test-driven-development`, `verification-before-completion`). On the Pro plan prefer inline `executing-plans` over subagent-driven development for small features.
 - Branch per ticket, small commits, Conventional Commit messages (`feat:`, `fix:`, `chore:`…). Never commit directly to `main` in a project; open a PR.

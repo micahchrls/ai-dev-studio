@@ -1,14 +1,16 @@
 ---
 name: to-spec
-description: "Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed."
+description: "Turn intent/<slug>/intent.md and the current conversation into intent/<slug>/spec.md, with numbered requirements and flagged concerns, and open the planning PR: no interview, just synthesis of what you've already discussed."
 disable-model-invocation: true
 ---
 
-This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
+This skill takes the feature's `intent.md`, the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+The spec lives in the repo, next to the intent it answers: `intent/<slug>/spec.md`. The repo is the source of truth; GitHub issues only link to it. If there is no `intent/<slug>/intent.md` yet, tell the user to run `/studio:to-intent` first.
 
 ## Process
+
+0. Read `intent/<slug>/intent.md` in full. Every constraint and open question in it must be answered or carried forward in the spec.
 
 1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
 
@@ -16,9 +18,17 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. Write the spec to `intent/<slug>/spec.md` using the template below. Number the requirements R1, R2, … so plans, tests and reviews can cite them.
+
+4. Flag areas of concern instead of resolving them silently: anywhere the intent, an ADR, `CLAUDE.md` or the glossary contradict each other, a constraint you cannot meet, or a risk nobody has checked. Give each concern a proposed resolution. The user resolves every concern before the spec is accepted.
+
+5. Show the spec to the user. Once they're happy, commit `intent.md`, `spec.md` and any ADR or `GLOSSARY.md` changes on a branch `spec/<slug>`, then ask before pushing it and opening a PR titled `spec: <title>`. The user merging that PR is the acceptance; `/studio:to-tickets` runs from `main` after it.
 
 <spec-template>
+
+# Spec: <title>
+
+From: `intent/<slug>/intent.md`. Status: ready for review.
 
 ## Problem Statement
 
@@ -28,17 +38,15 @@ The problem that the user is facing, from the user's perspective.
 
 The solution to the problem, from the user's perspective.
 
-## User Stories
+## Requirements
 
-A LONG, numbered list of user stories. Each user story should be in the format of:
+A LONG, numbered list covering every behaviour of the feature. Each requirement is a user story with an observable result:
 
-1. As an <actor>, I want a <feature>, so that <benefit>
+R1. As an <actor>, I want a <feature>, so that <benefit>. Done when: <what a test or a person can observe>.
 
-<user-story-example>
-1. As a mobile bank customer, I want to see balance on my accounts, so that I can make better informed decisions about my spending
-</user-story-example>
-
-This list of user stories should be extremely extensive and cover all aspects of the feature.
+<requirement-example>
+R1. As a mobile bank customer, I want to see the balance on my accounts, so that I can make better informed decisions about my spending. Done when: the accounts screen shows each account's balance as of the last sync.
+</requirement-example>
 
 ## Implementation Decisions
 
@@ -64,9 +72,22 @@ A list of testing decisions that were made. Include:
 - Which modules will be tested
 - Prior art for the tests (i.e. similar types of tests in the codebase)
 
+## How each constraint in the intent is met
+
+| Constraint | Met by |
+| :--- | :--- |
+
 ## Out of Scope
 
 A description of the things that are out of scope for this spec.
+
+## Open questions from the intent
+
+Each one answered, or carried forward as an area of concern.
+
+## Areas of concern
+
+Numbered. What clashes or is unverified, the proposed resolution, and who decides (usually the user).
 
 ## Further Notes
 

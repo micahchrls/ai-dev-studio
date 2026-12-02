@@ -1,27 +1,35 @@
 # SDLC checklist (one page)
 
-Use it for every project. Scale it to the work: a **spike** needs only phase 5; a **small change** needs phases 2, 5, 6, 7 and 9; a **feature** uses all of them.
+Use it for every project. It follows Anthropic's [AI-native SDLC playbook](https://academy.claude.com/courses/ai-native-sdlc-playbook/introduction): each change leaves a chain of files in `intent/<slug>/` (intent → spec → plan), and you approve each one.
+
+Scale it to the work:
+- **Spike:** phase 5 only.
+- **Small change:** phases 4–7 and 9. Use a GitHub issue plus `intent/<issue>-<slug>/plan.md`.
+- **Feature:** every phase.
+
+You hold every role the playbook names (product owner, policy owner, tech lead, release manager), so every approval gate is yours.
 
 | # | Phase | You (human) | Claude | Skill / tool | Done when this exists |
 |---|---|---|---|---|---|
-| 0 | **Start** | Name the app and its purpose | Scaffolds from the official starter + studio overlay | `/studio:new-project` | Repo, CI, vault project note |
-| 1 | **Discovery** | Explain the problem; decide go / no-go | Interviews you, researches, spikes | `/studio:grill-with-docs`, plan mode | Vault Research note, `GLOSSARY.md` |
-| 2 | **Spec** | Approve scope and non-goals | Synthesises the spec and test seams | `/studio:to-spec` | Spec issue with acceptance criteria |
-| 3 | **Design** | Make the hard-to-reverse calls | Proposes options, drafts ADRs | `/studio:domain-modeling`, plan mode | `docs/adr/NNNN-*.md` |
-| 4 | **Planning** | Check slice size and blocking order | Splits into tracer-bullet vertical slices | `/studio:to-tickets`, `gh issue` | One GitHub issue per slice |
-| 5 | **Build** | Agree test seams; stop drift (`Esc`, `/clear`) | One failing test → pass → refactor; small commits; checks user-facing changes in the running app before the PR | superpowers `writing-plans`, `executing-plans`, `test-driven-development`; `/run-skill-generator` (once per project), `/verify` | Branch with tests, Conventional Commits |
-| 6 | **Review** | Read every test diff (both ways, see the rules) and the auth/data paths | Fresh-context correctness review against the spec | `/code-review`, superpowers `requesting-code-review` | PR with evidence and merge risk filled in, findings resolved |
+| 0 | **Start** | Name the app and its purpose | Scaffolds from the official starter plus the studio overlay | `/studio:new-project` | Repo, CI, hooks, vault project note |
+| 1 | **Intent** | Explain the problem in your own words; correct the write-up | Interviews you, then writes it down | `/studio:grill-with-docs`, `/studio:to-intent` (leave plan mode first: phases 1–3 write files) | `intent/<slug>/intent.md` (draft) |
+| 2 | **Spec + design** | Resolve every flagged concern; make the hard-to-reverse calls; merge the planning PR (= accept) | Writes numbered requirements (R1…), shows how each constraint is met, flags concerns, drafts ADRs | `/studio:to-spec`, `/studio:domain-modeling` | Merged PR `spec/<slug>` with `intent.md`, `spec.md`, ADRs |
+| 3 | **Tickets** | Check slice size and blocking order | Splits the spec into tracer-bullet slices; each requirement lands in one ticket | `/studio:to-tickets`, `gh issue` | One GitHub issue per slice, linked to the spec |
+| 4 | **Plan** | Ask what the plan could break, its riskiest step, and the options it rejected; approve it | Reads the code in plan mode (the default) and proposes files, order, risks and tests, citing R-numbers | plan mode, superpowers `writing-plans` | Committed `plan-<issue>.md` (or `plan.md`) |
+| 5 | **Build** | Stop drift (`Esc`, `/clear`); one build session at a time | In auto mode after the plan is approved: one failing test, pass, refactor; small commits; checks user-facing changes in the running app | superpowers `executing-plans`, `test-driven-development`; `/run-skill-generator` (once per project), `/verify`; test-guard and Stop hooks | Branch with tests, Conventional Commits, plan still matching |
+| 6 | **Review** | Read every test diff (both ways, see the rules) and the auth and data paths; judge intent and risk | Fresh-context bug review, then a spec-and-plan compliance review | `/code-review`, `studio:spec-reviewer` agent | PR with evidence and merge risk filled in, findings resolved |
 | 7 | **CI** | Keep CI fast; required checks on | Fixes red builds | GitHub Actions (studio CI template) | Green run |
 | 8 | **Security** | Own secrets and risk calls | Runs a security review | `/security-review`, Dependabot, gitleaks (private repos) | No open high findings |
-| 9 | **Release** | Approve merge and deploy; push `main` yourself | Writes release notes, verifies before claiming done | `/verify`, superpowers `verification-before-completion`, `finishing-a-development-branch` | Merged PR, tagged release |
-| 10 | **Monitor** | Triage alerts | Investigates; fixes with a regression test | Sentry (free), UptimeRobot (free) | Alert → issue → fix PR |
-| 11 | **Retro** (weekly, 15 min) | Decide one process change | Summarises merged PRs, incidents, repeated mistakes | Vault Lesson note | A check (type, lint or CI), a test, a `CLAUDE.md` line, a hook, or an ADR |
+| 9 | **Release** | Approve the merge and the deploy; push `main` yourself | Writes release notes; verifies before claiming done | `/verify`, superpowers `verification-before-completion`, `finishing-a-development-branch` | Merged PR, tagged release |
+| 10 | **Monitor** | Triage: fix now, schedule or dismiss | Investigates. A small fix becomes an issue plus a regression test; anything bigger becomes an `intent.md` | Sentry (free), UptimeRobot (free), `/studio:to-intent` | Alert → issue or intent → fix PR |
+| 11 | **Retro** (weekly, 15 min) | Decide one process change | Summarises merged PRs, incidents, repeated mistakes and plan drift | Vault Lesson note | A check (type, lint or CI), a test, a `CLAUDE.md` line, a hook, or an ADR |
 
 ## Rules that never bend
 
-- A test that looks wrong is reported, never edited to pass.
+- The repo is the source of truth for what was asked and decided: `intent/<slug>/`. Issues and PRs link to it.
+- A test that looks wrong is reported, never edited to pass. A hook asks you before Claude's edit tools change a test that already exists on `main`. It can't see edits made through shell commands, so reading every test diff in review stays the backstop.
 - Judge a changed test two ways: break the behaviour and it must fail; change only the internals and it must still pass. A test that doesn't is reported too.
-- Nothing is "done" until tests, type-check and lint have run and their output was read.
+- Nothing is "done" until tests, type-check and lint have run and their output was read. The Stop hook enforces type-check and lint on uncommitted code.
 - A mistake Claude makes twice gets a type, lint or CI check if one can catch it cheaply, otherwise a test, otherwise a line in the project `CLAUDE.md`. Show the check fails on the real mistake. Hooks are only for rules that must hold every time.
 - Measure, don't trust the feeling: note lead time and CI failures in the retro (developers misjudge AI speed-ups; METR 2025).
 - Portfolio: when a project ships, write its case study from the vault Portfolio template.

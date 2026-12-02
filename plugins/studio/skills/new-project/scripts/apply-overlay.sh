@@ -37,26 +37,33 @@ else
   note "CLAUDE.md" "already has studio sections, skipped"
 fi
 
-# 2. .claude/settings.json: merge deny rules into whatever the starter shipped.
+# 2. .claude/settings.json: merge deny rules, hooks and plan-mode default into whatever the starter shipped.
 SETTINGS="$DIR/.claude/settings.json"
 mkdir -p "$DIR/.claude"
 if [ -f "$SETTINGS" ]; then
   tmp=$(mktemp)
   jq -s '(.[0].permissions.deny // []) as $a | (.[1].permissions.deny // []) as $b
-         | (.[0] * .[1]) | .permissions.deny = ($a + $b | unique)' \
+         | (.[0].hooks // {}) as $h0 | (.[1].hooks // {}) as $h1
+         | (.[0] * .[1]) | .permissions.deny = ($a + $b | unique)
+         | .hooks = reduce ($h0 + $h1 | keys[]) as $k ({}; .[$k] = (($h0[$k] // []) + ($h1[$k] // []) | unique))' \
      "$SETTINGS" "$TEMPLATES/common/.claude/settings.json" > "$tmp" && mv "$tmp" "$SETTINGS"
-  note ".claude/settings.json" "merged deny rules"
+  note ".claude/settings.json" "merged deny rules, hooks, plan mode"
 else
   cp "$TEMPLATES/common/.claude/settings.json" "$SETTINGS"
   note ".claude/settings.json" "created"
 fi
 
-# 3. GitHub files: PR template, Dependabot, CI (CI only if the starter shipped no workflows).
+# 2b. Hook scripts the settings point at: test guard (all stacks) and the stack's Stop checks.
 copy_if_missing() {
   local src=$1 dest=$2
   if [ -e "$dest" ]; then note "${dest#"$DIR"/}" "exists, kept"; else
     mkdir -p "$(dirname "$dest")"; cp "$src" "$dest"; note "${dest#"$DIR"/}" "created"; fi
 }
+copy_if_missing "$TEMPLATES/common/.claude/hooks/test_guard.py" "$DIR/.claude/hooks/test_guard.py"
+copy_if_missing "$TEMPLATES/$STACK/.claude/hooks/stop_checks.sh" "$DIR/.claude/hooks/stop_checks.sh"
+chmod +x "$DIR/.claude/hooks/test_guard.py" "$DIR/.claude/hooks/stop_checks.sh"
+
+# 3. GitHub files: PR template, Dependabot, CI (CI only if the starter shipped no workflows).
 copy_if_missing "$TEMPLATES/common/.github/pull_request_template.md" "$DIR/.github/pull_request_template.md"
 copy_if_missing "$TEMPLATES/$STACK/.github/dependabot.yml" "$DIR/.github/dependabot.yml"
 if ls "$DIR"/.github/workflows/*.yml >/dev/null 2>&1; then

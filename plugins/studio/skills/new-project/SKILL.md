@@ -41,7 +41,7 @@ Starter flags drift between versions. Before running, check the current flags wi
 bash "${CLAUDE_SKILL_DIR}/scripts/apply-overlay.sh" <stack> "<studio root>/projects/<name>" "<name>" "<purpose>"
 ```
 
-It never overwrites: it appends the studio sections to an existing `CLAUDE.md`, merges `.env` deny rules into `.claude/settings.json`, and adds the PR template, Dependabot config and CI workflow only where missing. Show the user its output.
+It never overwrites: it appends the studio sections to an existing `CLAUDE.md`, merges `.env` deny rules, the plan-mode default and two hooks (test guard, Stop checks) into `.claude/settings.json`, copies their scripts into `.claude/hooks/`, and adds the PR template, Dependabot config and CI workflow only where missing. Show the user its output.
 
 Then trim `CLAUDE.md`: if the starter generated long guidelines (Laravel Boost does), keep them but make sure the file stays readable and under about 200 lines of project-specific content.
 
@@ -59,8 +59,8 @@ Create `<studio root>/vault/<Name>.md` from `vault/Templates/Project.md`: fill `
 
 Tell the user what was created (folder, overlay output, vault note, repo URL or the command to create it) and the next steps, in order:
 
-1. Open a new Claude Code session in the project folder and run `/studio:setup-matt-pocock-skills` (choose GitHub Issues).
-2. Run `/studio:grill-with-docs` to interview the idea into a shared design, then `/studio:to-spec` and `/studio:to-tickets`.
+1. Open a new Claude Code session in the project folder. It starts in plan mode, which blocks file edits: press `Shift+Tab` to leave it, then run `/studio:setup-matt-pocock-skills` (choose GitHub Issues).
+2. Run `/studio:grill-with-docs` to interview the idea into a shared design, then `/studio:to-intent` and `/studio:to-spec`. Merge the planning PR, then run `/studio:to-tickets`.
 3. Once the first slice runs locally, run `/run-skill-generator` once. It records how to launch the app, so `/verify` can check user-facing changes before each PR.
 
 A new session matters: it loads the project's own `CLAUDE.md`, `.claude/settings.json` and Boost/Expo tooling, which this session cannot see.

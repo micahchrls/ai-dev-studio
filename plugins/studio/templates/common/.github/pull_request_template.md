@@ -1,6 +1,7 @@
 ## What and why
 
 Closes #
+Spec and plan: `intent/<slug>/` <!-- Requirements covered: R1, R2. Delete for a spike. -->
 
 <!-- One or two sentences: the behaviour this PR makes work, from the user's point of view. -->
 
@@ -20,7 +21,8 @@ Closes #
 ## How it was built
 
 - [ ] Started from a failing test
-- [ ] AI-assisted: Claude Code (note anything notable: plan changes, review findings fixed)
+- [ ] The diff matches the committed plan (or the plan was updated in the same commit)
+- [ ] AI-assisted: Claude Code (note anything notable: plan changes, `/code-review` and `spec-reviewer` findings fixed)
 
 ## Checks
 
