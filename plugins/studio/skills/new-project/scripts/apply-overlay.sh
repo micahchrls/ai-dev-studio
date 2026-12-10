@@ -80,7 +80,7 @@ done
 
 # 5. Laravel starter fixes. Each step matches the starter's exact text and is skipped once applied,
 # so re-runs are safe; if the starter changes, the step says so instead of guessing.
-rewrite() { local f=$1; shift; "$@" < "$f" > "$f.studio-tmp" && cat "$f.studio-tmp" > "$f" && rm "$f.studio-tmp"; }
+rewrite() { local f=$1 t; shift; t=$(mktemp); "$@" < "$f" > "$t" || { rm -f "$t"; return 1; }; cat "$t" > "$f"; rm -f "$t"; }
 if [ "$STACK" = laravel ]; then
   # 5a. The starter ignores /.claude and /CLAUDE.md (Boost regenerates agent files). Track the studio's own.
   GI="$DIR/.gitignore"
@@ -115,7 +115,9 @@ if [ "$STACK" = laravel ]; then
   TY="$DIR/.github/workflows/tests.yml"
   if [ -f "$TY" ]; then
     PHPV=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')
-    if grep -qE "php-version: '[0-9.]+'" "$TY" && ! grep -qF "php-version: '$PHPV'" "$TY"; then
+    PINNED=$(sed -nE "s/.*php-version: '([0-9.]+)'.*/\1/p" "$TY" | head -n 1)
+    # Only raise the pin: a newer local PHP resolved the lock; never downgrade CI.
+    if [ -n "$PINNED" ] && [ "$PINNED" != "$PHPV" ] && [ "$(printf '%s\n' "$PINNED" "$PHPV" | sort -V | tail -n 1)" = "$PHPV" ]; then
       rewrite "$TY" sed -E "s/php-version: '[0-9.]+'/php-version: '$PHPV'/"
       note ".github/workflows/tests.yml" "PHP $PHPV (matches composer.lock)"
     fi
