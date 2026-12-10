@@ -78,4 +78,71 @@ for line in ".claude/settings.local.json" "CLAUDE.local.md"; do
   grep -qxF "$line" "$DIR/.gitignore" || { printf '%s\n' "$line" >> "$DIR/.gitignore"; note ".gitignore" "added $line"; }
 done
 
+# 5. Laravel starter fixes. Each step matches the starter's exact text and is skipped once applied,
+# so re-runs are safe; if the starter changes, the step says so instead of guessing.
+rewrite() { local f=$1 t; shift; t=$(mktemp); "$@" < "$f" > "$t" || { rm -f "$t"; return 1; }; cat "$t" > "$f"; rm -f "$t"; }
+if [ "$STACK" = laravel ]; then
+  # 5a. The starter ignores /.claude and /CLAUDE.md (Boost regenerates agent files). Track the studio's own.
+  GI="$DIR/.gitignore"
+  if grep -qxF '/.claude' "$GI" || grep -qxF '/CLAUDE.md' "$GI"; then
+    rewrite "$GI" awk '$0 == "/.claude" { print "/.claude/*"; print "!/.claude/settings.json"; print "!/.claude/hooks/"; next }
+                       $0 == "/CLAUDE.md" { next } { print }'
+    note ".gitignore" "tracks CLAUDE.md, .claude/settings.json, .claude/hooks/"
+  fi
+
+  # 5b. Vite+ must not format CLAUDE.md (Boost rewrites its block there) or .claude/ (2-space JSON from jq).
+  VC="$DIR/vite.config.ts"
+  if [ -f "$VC" ] && ! grep -qF "'CLAUDE.md'," "$VC"; then
+    if awk '/^    fmt: \{/ { f = 1 } f && /ignorePatterns: \[/ { found = 1 } END { exit !found }' "$VC"; then
+      rewrite "$VC" awk '/^    fmt: \{/ { f = 1 }
+        { print }
+        f && /ignorePatterns: \[/ { match($0, /^ */); pad = substr($0, 1, RLENGTH) "    "
+          print pad "'"'"'.claude/**'"'"',"; print pad "'"'"'CLAUDE.md'"'"',"; f = 0 }'
+      note "vite.config.ts" "fmt ignores CLAUDE.md and .claude/**"
+    else
+      note "vite.config.ts" "no fmt.ignorePatterns found: add CLAUDE.md and .claude/** by hand"
+    fi
+  fi
+
+  # 5c. PHPStan needs more than a default 128M memory_limit.
+  if grep -qF '"phpstan analyse"' "$DIR/composer.json" 2>/dev/null; then
+    rewrite "$DIR/composer.json" sed 's/"phpstan analyse"/"phpstan analyse --memory-limit=1G"/'
+    note "composer.json" "types:check runs PHPStan with 1G memory"
+  fi
+
+  # 5d. CI: the starter pins an older PHP than the lockfile was resolved on, and composer setup migrates
+  # against .env.example's database, which CI doesn't have. Use local PHP's version and in-memory SQLite.
+  TY="$DIR/.github/workflows/tests.yml"
+  if [ -f "$TY" ]; then
+    PHPV=$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')
+    PINNED=$(sed -nE "s/.*php-version: '([0-9.]+)'.*/\1/p" "$TY" | head -n 1)
+    # Only raise the pin: a newer local PHP resolved the lock; never downgrade CI.
+    if [ -n "$PINNED" ] && [ "$PINNED" != "$PHPV" ] && [ "$(printf '%s\n' "$PINNED" "$PHPV" | sort -V | tail -n 1)" = "$PHPV" ]; then
+      rewrite "$TY" sed -E "s/php-version: '[0-9.]+'/php-version: '$PHPV'/"
+      note ".github/workflows/tests.yml" "PHP $PHPV (matches composer.lock)"
+    fi
+    if ! grep -qF 'DB_CONNECTION' "$TY"; then
+      if grep -qx '    runs-on: ubuntu-latest' "$TY"; then
+        rewrite "$TY" awk '{ print } !done && $0 == "    runs-on: ubuntu-latest" { done = 1
+          print "    env:"
+          print "      # No database server in CI: setup'"'"'s migrate and the tests use in-memory SQLite."
+          print "      DB_CONNECTION: sqlite"
+          print "      DB_DATABASE: '"'"':memory:'"'"'" }'
+        note ".github/workflows/tests.yml" "CI uses in-memory SQLite"
+      else
+        note ".github/workflows/tests.yml" "no runs-on line found: set DB_CONNECTION=sqlite by hand"
+      fi
+    fi
+  fi
+
+  # 5e. Boost appends its guidelines block to CLAUDE.md now that it exists (idempotent on re-runs).
+  if [ -f "$DIR/artisan" ] && [ -d "$DIR/vendor/laravel/boost" ]; then
+    if (cd "$DIR" && php artisan boost:update --no-discover --no-interaction >/dev/null 2>&1); then
+      note "CLAUDE.md" "Boost guidelines added (boost:update)"
+    else
+      note "CLAUDE.md" "boost:update failed: run 'php artisan boost:update --no-discover' in the project"
+    fi
+  fi
+fi
+
 echo "Overlay applied."
