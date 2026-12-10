@@ -1,6 +1,6 @@
 {
   "name": "studio",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Studio workflow on the AI-native SDLC playbook: one-command project scaffolding (/studio:new-project), intent-to-spec-to-tickets planning skills, studio-researcher and spec-reviewer agents, and git, test and Stop hooks.",
   "license": "MIT",
   "keywords": [

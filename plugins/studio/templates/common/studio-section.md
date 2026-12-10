@@ -10,7 +10,7 @@
 - Work happens on a branch per ticket (`<issue-number>-<slug>`), never directly on `main`. Open a PR; CI must be green before merge.
 - One failing test first, then the smallest change that passes it. If a test looks wrong, stop and tell the user instead of editing it to pass. A hook asks before Claude's edit tools change a test that already exists on `main`; it can't see shell edits, so the PR's test-diff check is the backstop.
 - A good test fails when the behaviour breaks and still passes when only the internals change. Report a test that doesn't.
-- Before reporting a task done, run the test, type-check and lint commands above and paste their output. A Stop hook runs type-check and lint on uncommitted code. For user-facing changes, also run `/verify` on the running app.
+- Before reporting a task done, run every check under "Verifying your work" and paste the output. A Stop hook runs type-check and lint on uncommitted code. For user-facing changes, also run `/verify` on the running app.
 - Before the PR: `/code-review`, then for features the `studio:spec-reviewer` agent against the spec and plan.
 - Code-level decisions go in `docs/adr/` (format from `/studio:domain-modeling`); domain terms go in `GLOSSARY.md`.
 - A mistake made twice gets a type, lint or CI check if one can catch it cheaply, otherwise a test, otherwise a line under Gotchas. Show the check fails on the real mistake. Hooks are only for rules that must hold every time. Keep this file under 200 lines; never describe architecture Claude can read from the code.
