@@ -34,9 +34,9 @@ Starter flags drift between versions. Before running, check the current flags wi
 - **laravel**: scaffold in a temp dir outside any git work tree, then move it into `projects/`. Inside `projects/`, the starter's post-install `npm run check:fix` (Vite+) obeys the studio's `projects/*` gitignore before the app has its own `.git`, finds no files, and aborts before git, DB config and Boost.
 
   ```bash
-  tmp=$(mktemp -d) && cd "$tmp"
-  DB_PORT=<port> DB_USERNAME=<user> DB_PASSWORD=<password> \
-    laravel new <name> --react --pest --database=pgsql --boost --npm --git --no-interaction
+  tmp=$(mktemp -d)
+  (cd "$tmp" && DB_PORT=<port> DB_USERNAME=<user> DB_PASSWORD=<password> \
+    laravel new <name> --react --pest --database=pgsql --boost --npm --git --no-interaction)
   mv "$tmp/<name>" "<studio root>/projects/<name>" && rmdir "$tmp"
   ```
 
