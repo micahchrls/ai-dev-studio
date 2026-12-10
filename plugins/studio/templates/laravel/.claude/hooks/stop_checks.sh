@@ -22,8 +22,8 @@ check() {   # check <label> <command...>
 }
 [ -x vendor/bin/pint ] && check "PHP format" vendor/bin/pint --test --dirty
 if [ -d node_modules ]; then
-  check "TypeScript" npm run types --silent
-  check "Frontend lint" npx --no-install eslint .
+  check "TypeScript" npm run types:check --silent
+  check "Frontend format and lint" npm run check --silent
 fi
 if [ "$fail" -eq 0 ]; then
   echo "$snapshot" > "$state"; rm -f "$errors"; exit 0

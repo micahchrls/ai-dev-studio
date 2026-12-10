@@ -31,7 +31,16 @@ Run these and stop with a clear message if one fails:
 
 Starter flags drift between versions. Before running, check the current flags with `--help` and adjust if any flag below no longer exists.
 
-- **laravel**: `laravel new <name> --react --pest --database=pgsql --boost --npm --git --no-interaction` (run inside `projects/`).
+- **laravel**: scaffold in a temp dir outside any git work tree, then move it into `projects/`. Inside `projects/`, the starter's post-install `npm run check:fix` (Vite+) obeys the studio's `projects/*` gitignore before the app has its own `.git`, finds no files, and aborts before git, DB config and Boost.
+
+  ```bash
+  tmp=$(mktemp -d) && cd "$tmp"
+  DB_PORT=<port> DB_USERNAME=<user> DB_PASSWORD=<password> \
+    laravel new <name> --react --pest --database=pgsql --boost --npm --git --no-interaction
+  mv "$tmp/<name>" "<studio root>/projects/<name>" && rmdir "$tmp"
+  ```
+
+  The `DB_*` values are the Postgres server from step 2 (ask the user; for the Docker example above: `5432`, `postgres`, `postgres`). The installer writes `.env` with its defaults (port 5432, user `root`, no password) and then migrates; real environment variables override `.env`, so the prefix makes that migrate reach the right server. Afterwards the user sets the same three values in the project's `.env` (tell them; don't read or print `.env`). With `--database=sqlite`, drop the prefix.
 - **nextjs**: `npx create-next-app@latest <name> --ts --eslint --tailwind --app --src-dir --use-npm --yes`.
 - **expo**: `npx create-expo-app@latest <name>`.
 
@@ -43,7 +52,17 @@ bash "${CLAUDE_SKILL_DIR}/scripts/apply-overlay.sh" <stack> "<studio root>/proje
 
 It never overwrites: it appends the studio sections to an existing `CLAUDE.md`, merges `.env` deny rules, the plan-mode default and two hooks (test guard, Stop checks) into `.claude/settings.json`, copies their scripts into `.claude/hooks/`, and adds the PR template, Dependabot config and CI workflow only where missing. Show the user its output.
 
-Then trim `CLAUDE.md`: if the starter generated long guidelines (Laravel Boost does), keep them but make sure the file stays readable and under about 200 lines of project-specific content.
+For **laravel** it also patches the starter where it would otherwise break, matching exact text and skipping anything already done:
+
+- `.gitignore`: the starter ignores `/.claude` and `/CLAUDE.md` because Boost regenerates agent files. The overlay tracks `CLAUDE.md`, `.claude/settings.json` and `.claude/hooks/`; Boost's `.claude/skills/`, `AGENTS.md`, `.mcp.json` and `boost.json` stay ignored.
+- `vite.config.ts`: adds `CLAUDE.md` and `.claude/**` to `fmt.ignorePatterns`, so Vite+ doesn't re-indent Boost's block or reject the overlay's JSON.
+- `composer.json`: `types:check` runs PHPStan with `--memory-limit=1G` (a default 128M `memory_limit` crashes it).
+- `.github/workflows/tests.yml`: `php-version` set to the local PHP that resolved `composer.lock`, and job env `DB_CONNECTION: sqlite`, `DB_DATABASE: ':memory:'` because CI has no database for `composer setup`'s migrate.
+- Runs `php artisan boost:update --no-discover`, which appends Boost's `<laravel-boost-guidelines>` block to the new `CLAUDE.md` and rewrites it in place on every later update.
+
+If a line says "by hand", the starter changed: make that edit yourself. Then run `npm run check` and `composer ci:check` in the project and show the user the result.
+
+Keep `CLAUDE.md` readable: studio content above Boost's block, never inside it (Boost replaces the block on update), and never write that tag literally elsewhere in the file (Boost's regex would swallow the text up to the closing tag).
 
 ## 5. Git
 

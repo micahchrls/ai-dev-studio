@@ -30,9 +30,9 @@ jobs:
       - name: Static analysis (Larastan, if installed)
         run: if [ -f vendor/bin/phpstan ]; then vendor/bin/phpstan analyse --no-progress; fi
       - name: TypeScript
-        run: npm run types --if-present
-      - name: Frontend lint
-        run: npm run lint --if-present
+        run: npm run types:check --if-present
+      - name: Frontend format and lint
+        run: npm run check --if-present
 
       - name: Tests
         run: |
