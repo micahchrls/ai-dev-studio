@@ -11,7 +11,7 @@ It is built on a simple belief backed by current research: **AI speeds up delive
 | [`docs/sdlc-checklist.md`](docs/sdlc-checklist.md) | The lifecycle every project follows, from idea to retrospective, with the human's and the AI's role in each phase |
 | [`plugins/studio/`](plugins/studio) | A Claude Code plugin: skills, a research agent, a spec-review agent, safety hooks and project templates, installable by anyone |
 | [`plugins/studio/hooks/git_guard.py`](plugins/studio/hooks/git_guard.py) | A PreToolUse hook that blocks force-pushes, pushes to `main`, `reset --hard` and other destructive git commands, including ones hidden in `bash -c`, `eval`, `$(...)` or a heredoc fed to a shell, while ignoring git text that is only data. [45 regression cases](plugins/studio/hooks/test_cases.json) |
-| [`plugins/studio/skills/new-project/`](plugins/studio/skills/new-project) | `/studio:new-project`: scaffolds from the official Laravel, Next.js or Expo starter, then layers on CI, Dependabot, a PR template and agent rules |
+| [`plugins/studio/skills/new-project/`](plugins/studio/skills/new-project) | `/studio:new-project`: scaffolds from the official Laravel, Next.js, Expo or Xcode starter, then layers on CI, Dependabot, a PR template and agent rules |
 | [`CLAUDE.md`](CLAUDE.md) | Studio-wide instructions every project session inherits, kept short on purpose |
 | The project repos | Each app shows the workflow in practice: spec and tickets as GitHub Issues, ADRs in `docs/adr/`, small PRs with review notes, green CI |
 
@@ -35,7 +35,7 @@ Claude Code only passes a parent folder's `CLAUDE.md` down into a project that i
 |---|---|
 | Spike | Throwaway branch |
 | Small change | Issue → plan mode → committed `plan.md` with acceptance criteria → failing test → code → review → PR |
-| Feature | Interview (`/studio:grill-with-docs`) → `intent.md` (`/studio:to-intent`) → `spec.md` (`/studio:to-spec`, merged as a planning PR) → vertical-slice tickets (`/studio:to-tickets`) → per ticket: plan, TDD, review against the spec, PR |
+| Feature | Interview (`/studio:grill-with-docs`) → `intent.md` (`/studio:to-intent`) → `spec.md` (`/studio:to-spec`, with `docs/architecture.md` from `/studio:architecture` when the architecture changes, merged as a planning PR) → vertical-slice tickets (`/studio:to-tickets`) → per ticket: plan, TDD, review against the spec, PR |
 
 The build loop uses the [superpowers](https://github.com/obra/superpowers) plugin (planning, TDD, verification before claiming done). Planning uses five skills vendored from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, see [notices](plugins/studio/THIRD_PARTY_NOTICES.md)).
 
@@ -51,7 +51,7 @@ The build loop uses the [superpowers](https://github.com/obra/superpowers) plugi
 
 - **Web:** Laravel 13 + Inertia + React/TypeScript (strict) + PostgreSQL + Pest, with Laravel Boost for agent tooling.
 - **TypeScript flagship:** Next.js 16.
-- **Mobile:** Expo, as a client of a Laravel API.
+- **Mobile:** Expo, as a client of a Laravel API. Native Swift when Apple-only features are the point.
 
 ## Key decisions
 

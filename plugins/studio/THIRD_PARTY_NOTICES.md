@@ -24,7 +24,8 @@ Changes from upstream:
 - `to-spec/SKILL.md`: writes `intent/<slug>/spec.md` in the repo instead of a GitHub issue,
   reads the feature's `intent.md` first, numbers requirements (R1, R2, …), adds constraint,
   open-question and areas-of-concern sections, and opens a planning PR. Follows the repo-as-truth
-  layout from Anthropic's AI-native SDLC playbook (vault ADR studio-0011).
+  layout from Anthropic's AI-native SDLC playbook (vault ADR studio-0011). Also adds an
+  Architecture impact section that triggers `/studio:architecture` (vault ADR studio-0012).
 - `to-tickets/SKILL.md`: reads an accepted `spec.md`, makes every requirement land in exactly one
   ticket, and links each issue to the spec and its plan file.
 

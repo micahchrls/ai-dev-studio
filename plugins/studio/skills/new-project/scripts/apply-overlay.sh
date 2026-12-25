@@ -3,16 +3,16 @@
 # CLAUDE.md gets a section appended, .claude/settings.json deny rules are merged, everything
 # else is copied only if missing. Safe to re-run.
 #
-# Usage: apply-overlay.sh <laravel|nextjs|expo> <project-dir> <project-name> "<one-line purpose>"
+# Usage: apply-overlay.sh <laravel|nextjs|expo|swift> <project-dir> <project-name> "<one-line purpose>"
 set -euo pipefail
 
-STACK=${1:?stack required: laravel|nextjs|expo}
+STACK=${1:?stack required: laravel|nextjs|expo|swift}
 DIR=${2:?project directory required}
 NAME=${3:?project name required}
 PURPOSE=${4:-"TODO: one-line purpose."}
 
 TEMPLATES="$(cd "$(dirname "$0")/../../.." && pwd)/templates"
-case "$STACK" in laravel|nextjs|expo) ;; *) echo "Unknown stack: $STACK" >&2; exit 1 ;; esac
+case "$STACK" in laravel|nextjs|expo|swift) ;; *) echo "Unknown stack: $STACK" >&2; exit 1 ;; esac
 [ -d "$DIR" ] || { echo "Project directory not found: $DIR" >&2; exit 1; }
 command -v jq >/dev/null || { echo "jq is required" >&2; exit 1; }
 
@@ -70,6 +70,14 @@ if ls "$DIR"/.github/workflows/*.yml >/dev/null 2>&1; then
   note ".github/workflows/ci.yml" "starter already ships workflows, kept theirs"
 else
   copy_if_missing "$TEMPLATES/$STACK/.github/workflows/ci.yml" "$DIR/.github/workflows/ci.yml"
+fi
+
+# 3b. Swift only: Xcode's template ships no .gitignore, formatter config or command-line entry point.
+if [ "$STACK" = swift ]; then
+  copy_if_missing "$TEMPLATES/swift/gitignore" "$DIR/.gitignore"
+  copy_if_missing "$TEMPLATES/swift/swift-format.json" "$DIR/.swift-format"
+  copy_if_missing "$TEMPLATES/swift/scripts/ios.sh" "$DIR/scripts/ios.sh"
+  chmod +x "$DIR/scripts/ios.sh"
 fi
 
 # 4. .gitignore: keep personal Claude files out of the repo.
