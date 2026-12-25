@@ -35,3 +35,14 @@ You hold every role the playbook names (product owner, policy owner, tech lead, 
 - A mistake Claude makes twice gets a type, lint or CI check if one can catch it cheaply, otherwise a test, otherwise a line in the project `CLAUDE.md`. Show the check fails on the real mistake. Hooks are only for rules that must hold every time.
 - Measure, don't trust the feeling: note lead time and CI failures in the retro (developers misjudge AI speed-ups; METR 2025).
 - Portfolio: when a project ships, write its case study from the vault Portfolio template.
+
+## iPhone apps: what changes
+
+Checked against Apple's pages in December 2026. Check them again before a release.
+
+- **Verify on a real iPhone.** The simulator can't prove Siri, Lock Screen or signing behaviour. With a free Apple ID an installed app [stops working after 7 days](https://developer.apple.com/support/compare-memberships/); press Run again.
+- **Before the first beta:** you join the [Apple Developer Program](https://developer.apple.com/programs/whats-included/) (99 USD a year) and accept its agreements. Claude never holds signing keys or your Apple ID.
+- **Beta (phase 9):** upload to App Store Connect, then [TestFlight](https://developer.apple.com/testflight/): up to 100 people on your own team, or up to 10,000 outside testers once the first build passes review.
+- **Release (phase 9):** instead of a deploy, you submit to App Review. Have ready: a [privacy policy link](https://developer.apple.com/app-store/review/guidelines/) in the listing and in the app, the [privacy answers](https://developer.apple.com/app-store/app-privacy-details/), screenshots, and in-app account deletion if the app has accounts. Health and fitness data has extra rules (guideline 5.1.3).
+- **Undo is slow.** Phones keep the version they installed, and a fix goes through review again. Treat every release as hard to roll back.
+- **Monitor (phase 10):** crash reports in Xcode's Organizer and App Store Connect replace UptimeRobot, unless the app has a server.

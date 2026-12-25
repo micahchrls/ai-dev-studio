@@ -64,6 +64,17 @@ class TestGuard(unittest.TestCase):
         self.assertEqual(run_guard(self.p("src/app.ts"), self.repo), "allow")
         self.assertEqual(run_guard(self.p("src/contest.ts"), self.repo), "allow")
 
+    def test_knows_swift_test_names(self):
+        for rel in ("RepLogTests/ParserTests.swift", "RepLogUITests/RepLogUITestsLaunchTests.swift", "Core/ParserTest.swift", "RepLog/Contests.swift"):
+            self.write(rel)
+        self.g("add", "-A")
+        self.g("commit", "-qm", "swift")
+        self.g("branch", "-f", "main")
+        self.assertEqual(run_guard(self.p("RepLogTests/ParserTests.swift"), self.repo), "ask")
+        self.assertEqual(run_guard(self.p("RepLogUITests/RepLogUITestsLaunchTests.swift"), self.repo), "ask")
+        self.assertEqual(run_guard(self.p("Core/ParserTest.swift"), self.repo), "ask")
+        self.assertEqual(run_guard(self.p("RepLog/Contests.swift"), self.repo), "allow")
+
     def test_relative_path_uses_cwd(self):
         self.assertEqual(run_guard("tests/Feature/LoginTest.php", self.repo), "ask")
 
