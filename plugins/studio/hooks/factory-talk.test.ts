@@ -98,6 +98,11 @@ describe('what is said is true', () => {
     expect(at(floor({ crates: [crate(1, 'queue', 'not started'), crate(2, 'queue', 'not started')] }), 'queue')).toEqual(["What's in today?", '2 tickets, none started.'])
   })
 
+  test('Product says when a design is waiting for its spec', () => {
+    const lines = stopsOf(floor({ docs: [{ slug: 'export', kind: 'intent', note: 'design written, no spec yet', pr: null }] }))[0]?.lines
+    expect(lines).toEqual(["How's export?", 'Design written, no spec yet.'])
+  })
+
   test('a note the rules do not know is not guessed at: the box says where it is', () => {
     expect(only(crate(2, 'plan', 'something new'))?.lines.slice(0, 2)).toEqual(["How's #2?", 'In Planning.'])
     expect(only(crate(5, 'ci', 'something new'), [worker('a', 'busy', 5)])?.lines).toEqual(["How's #5?", 'In QA.'])

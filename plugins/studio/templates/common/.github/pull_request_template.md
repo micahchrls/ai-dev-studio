@@ -7,7 +7,7 @@ Spec and plan: `intent/<slug>/` <!-- Requirements covered: R1, R2. Delete for a 
 
 ## Evidence
 
-<!-- The same check twice: a test run, output or screenshot. For user-facing changes, show the running app (`/verify`). -->
+<!-- The same check twice: a test run, output or screenshot. For user-facing changes, show the running app (`/verify`), beside `mockup.html` if there is one. -->
 
 - **Before:**
 - **After:**

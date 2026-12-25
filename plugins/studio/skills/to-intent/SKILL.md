@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # To intent
 
-Turn what has already been discussed into an `intent.md`, the first file of a feature's chain (`intent.md` → `spec.md` → one plan per ticket). Do NOT interview the user; synthesize what you already know. If the problem, the users or the constraints are still unclear, say which, and suggest `/studio:grill-with-docs` first.
+Turn what has already been discussed into an `intent.md`, the first file of a feature's chain (`intent.md` → `design.md` when it has screens → `spec.md` → one plan per ticket). Do NOT interview the user; synthesize what you already know. If the problem, the users or the constraints are still unclear, say which, and suggest `/studio:grill-with-docs` first.
 
 The format follows Anthropic's AI-native SDLC playbook (Stage 1, "Capture as intent.md").
 
@@ -15,7 +15,7 @@ The format follows Anthropic's AI-native SDLC playbook (Stage 1, "Capture as int
 1. Pick a short kebab-case slug for the feature (for example `claim-status`). The folder is `intent/<slug>/` at the repo root. If it already exists, update that `intent.md` instead of starting another.
 2. Write `intent/<slug>/intent.md` from the template below, in the user's own terms. Use the glossary's words (`GLOSSARY.md`) and respect the ADRs in `docs/adr/`.
 3. Show it to the user and correct anything you misunderstood. The user approves it; you don't.
-4. Don't commit yet. `/studio:to-spec` writes `spec.md` next to it, and both go to `main` together in one planning PR (branch `spec/<slug>`), which the user merges to accept them.
+4. Don't commit yet. If the feature adds screens or noticeably changes one, the next command is `/studio:design`; otherwise it is `/studio:to-spec`. Everything in the folder goes to `main` together in one planning PR (branch `spec/<slug>`), which the user merges to accept it.
 
 For a monitoring alert or a bug that is bigger than one small change, set `Author:` to the source (for example `Sentry alert 4521`) and put the evidence under Problem.
 

@@ -88,7 +88,7 @@ Create `<studio root>/vault/<Name>.md` from `vault/Templates/Project.md`: fill `
 Tell the user what was created (folder, overlay output, vault note, repo URL or the command to create it) and the next steps, in order:
 
 1. Open a new Claude Code session in the project folder. It starts in plan mode, which blocks file edits: press `Shift+Tab` to leave it, then run `/studio:setup-matt-pocock-skills` (choose GitHub Issues).
-2. Run `/studio:grill-with-docs` to interview the idea into a shared design, then `/studio:to-intent`, `/studio:to-spec` and `/studio:architecture` (the first feature sets out the architecture). Merge the planning PR, then run `/studio:to-tickets`. Open the project's sessions in `projects/<app>/` so its hooks apply.
+2. Run `/studio:grill-with-docs` to interview the idea into a shared design, then `/studio:to-intent`, `/studio:design` (if it has screens), `/studio:to-spec` and `/studio:architecture` (the first feature sets out the architecture). Merge the planning PR, then run `/studio:to-tickets`. Open the project's sessions in `projects/<app>/` so its hooks apply.
    - **The factory** opens by itself in those sessions: a small live picture of the project beside the chat, or `/factory` for the full one. It is empty until `/studio:to-tickets` files the first issues; each one is then a crate that moves as its branch, plan and PR appear.
 3. Once the first slice runs locally, run `/run-skill-generator` once. It records how to launch the app, so `/verify` can check user-facing changes before each PR.
 

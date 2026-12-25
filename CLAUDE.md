@@ -15,7 +15,7 @@ A solo developer's software studio. Every session under `projects/` inherits thi
 |---|---|
 | Spike | Throwaway branch. No ticket, no tests required. Delete or rewrite before merging anything. |
 | Small change (one session) | GitHub issue → plan mode → `intent/<issue>-<slug>/plan.md` with acceptance criteria → one failing test → code → `/code-review` → PR. |
-| Feature (several sessions) | `/studio:grill-with-docs` → `/studio:to-intent` → `/studio:to-spec` (+ `/studio:architecture` when the architecture changes) → you merge the planning PR → `/studio:to-tickets` → per ticket: plan, TDD, `/code-review` + `spec-reviewer`, PR. |
+| Feature (several sessions) | `/studio:grill-with-docs` → `/studio:to-intent` → `/studio:design` when it adds or noticeably changes screens → `/studio:to-spec` (+ `/studio:architecture` when the architecture changes) → you merge the planning PR → `/studio:to-tickets` → per ticket: plan, TDD, `/code-review` + `spec-reviewer`, PR. |
 
 - The foundation is Anthropic's AI-native SDLC playbook: intent → spec → plan as files in each project's `intent/<slug>/` (vault ADR studio-0011). Pocock skills produce them; superpowers builds from them.
 - Start new apps with `/studio:new-project`.

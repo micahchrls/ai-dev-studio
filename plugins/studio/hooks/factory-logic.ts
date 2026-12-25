@@ -72,6 +72,7 @@ function documents(github: Github | null, intents: Intents, merged: string[]): D
     const pr = prs.get(slug)
     if (pr) return { slug, kind: 'spec', note: `planning ${prNote(pr)}`, pr: { number: pr.number, url: pr.url } }
     if (intents.work.includes(`intent/${slug}/spec.md`)) return { slug, kind: 'spec', note: 'spec written, no planning PR yet', pr: null }
+    if (intents.work.includes(`intent/${slug}/design.md`)) return { slug, kind: 'intent', note: 'design written, no spec yet', pr: null }
     return { slug, kind: 'intent', note: 'intent written, no spec yet', pr: null }
   })
 }

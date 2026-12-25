@@ -25,9 +25,10 @@ Changes from upstream:
   reads the feature's `intent.md` first, numbers requirements (R1, R2, …), adds constraint,
   open-question and areas-of-concern sections, and opens a planning PR. Follows the repo-as-truth
   layout from Anthropic's AI-native SDLC playbook (vault ADR studio-0011). Also adds an
-  Architecture impact section that triggers `/studio:architecture` (vault ADR studio-0012).
+  Architecture impact section that triggers `/studio:architecture` (vault ADR studio-0012), and reads
+  the `design.md` and `mockup.html` from `/studio:design` (vault ADR studio-0017).
 - `to-tickets/SKILL.md`: reads an accepted `spec.md`, makes every requirement land in exactly one
-  ticket, and links each issue to the spec and its plan file.
+  ticket, and links each issue to the spec, its plan file and its screens in `design.md`.
 
 Why vendored rather than installed from the upstream plugin: upstream renamed or deleted
 more than a dozen skills during 2026, and the full plugin duplicates skills already covered by

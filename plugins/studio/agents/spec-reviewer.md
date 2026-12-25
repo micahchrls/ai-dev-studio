@@ -16,6 +16,7 @@ You'll be given the change folder (`intent/<slug>/` or `intent/<issue>-<slug>/`)
 2. For each requirement the ticket covers (R1, R2, …) or, for a small change, each acceptance criterion at the top of `plan.md`: is it implemented, and is there a test that would fail if it broke? Cite file and line.
 3. Did the work follow the plan: the files it named, its order, its listed risks? A departure is fine only if the plan file was updated to match.
 4. Do the flagged areas of concern in the spec have the resolution the spec recorded?
+5. If the folder has a `design.md`: for each screen the ticket covers, are its content, actions, states and exact wording there? Layout and look need a screenshot, so list them under what you couldn't check.
 
 Report only gaps that affect correctness or the spec. Skip style, naming and refactoring ideas: a reviewer asked to find problems will always find something, and fixing those adds noise.
 

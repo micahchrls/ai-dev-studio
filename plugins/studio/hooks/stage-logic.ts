@@ -101,8 +101,11 @@ export function decide(s: Signals): Stage {
           : '/studio:architecture if the architecture changes, then open the planning PR',
       )
     }
+    if (has(work, slug, 'design.md')) {
+      return at(2, slug, `intent/${slug}/design.md on ${s.branch}, no spec yet`, '/studio:to-spec')
+    }
     if (has(work, slug, 'intent.md')) {
-      return at(1, slug, `intent/${slug}/intent.md on ${s.branch}`, '/studio:to-spec')
+      return at(1, slug, `intent/${slug}/intent.md on ${s.branch}, no design.md`, '/studio:to-spec')
     }
     return at(1, slug, `${s.branch}, no intent.md yet`, '/studio:to-intent')
   }
@@ -144,7 +147,11 @@ export function decide(s: Signals): Stage {
     sl => has(work, sl, 'intent.md') || has(s.baseIntent, sl, 'spec.md'),
   )
   const drafted = features.find(sl => !has(s.baseIntent, sl, 'spec.md') && !has(work, sl, 'spec.md'))
-  if (drafted) return at(1, drafted, `intent/${drafted}/intent.md (draft)`, '/studio:to-spec')
+  if (drafted && has(work, drafted, 'design.md')) {
+    return at(2, drafted, `intent/${drafted}/design.md, no spec yet`, '/studio:to-spec')
+  }
+  // Not every feature has screens to design: /studio:to-spec asks for the design when this one does.
+  if (drafted) return at(1, drafted, `intent/${drafted}/intent.md (draft), no design.md`, '/studio:to-spec')
 
   const unmerged = features.find(sl => has(work, sl, 'spec.md') && !has(s.baseIntent, sl, 'spec.md'))
   if (unmerged) {

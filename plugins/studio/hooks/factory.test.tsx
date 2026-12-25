@@ -185,6 +185,14 @@ describe('Product, where intents and specs are written', () => {
     expect(notes(withDocs(['intent/photos/intent.md'], [], [], [{ number: 80, branch: 'spec/photos', head: 'a', url: '' }]))).toEqual([])
   })
 
+  test('a design is one more step of the same document, until its spec is written', () => {
+    const files = ['intent/photos/intent.md', 'intent/photos/design.md', 'intent/photos/mockup.html']
+    expect(notes(withDocs(files))).toEqual(['photos: design written, no spec yet'])
+    expect(notes(withDocs([...files, 'intent/photos/spec.md']))).toEqual(['photos: spec written, no planning PR yet'])
+    // A small change's design belongs to its ticket, which has a box of its own.
+    expect(notes(withDocs(['intent/48-show/design.md', 'intent/48-show/plan.md']))).toEqual([])
+  })
+
   test('its sign and the text count documents, and tickets never stand there', () => {
     const floor = withDocs(['intent/photos/intent.md'], [], [{ ...spec(), number: 81, branch: 'spec/export' }])
     expect(countAt('product', floor)).toBe(2)
