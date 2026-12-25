@@ -1,5 +1,5 @@
 {
-  "description": "Studio git safety: block destructive or history-rewriting git commands and pushes to main/master.",
+  "description": "Studio git safety (block destructive or history-rewriting git commands and pushes to main/master) and the studio stage and factory panes.",
   "hooks": {
     "PreToolUse": [
       {
@@ -13,5 +13,8 @@
         ]
       }
     ]
-  }
+  },
+  "modules": [
+    "./stage.tsx"
+  ]
 }

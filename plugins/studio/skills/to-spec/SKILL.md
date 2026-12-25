@@ -22,7 +22,9 @@ Check with the user that these seams match their expectations.
 
 4. Flag areas of concern instead of resolving them silently: anywhere the intent, an ADR, `CLAUDE.md` or the glossary contradict each other, a constraint you cannot meet, or a risk nobody has checked. Give each concern a proposed resolution. The user resolves every concern before the spec is accepted.
 
-5. Show the spec to the user. Once they're happy, commit `intent.md`, `spec.md` and any ADR or `GLOSSARY.md` changes on a branch `spec/<slug>`, then ask before pushing it and opening a PR titled `spec: <title>`. The user merging that PR is the acceptance; `/studio:to-tickets` runs from `main` after it.
+4b. Fill the spec's Architecture impact section. If the feature adds or changes a container, an outside service, a main data entity or a key flow, tell the user to run `/studio:architecture` before the planning PR, so `docs/architecture.md` changes in the same PR. In a new project, the first feature always does.
+
+5. Show the spec to the user. Once they're happy, commit `intent.md`, `spec.md`, `docs/architecture.md` (if changed) and any ADR or `GLOSSARY.md` changes on a branch `spec/<slug>`, then ask before pushing it and opening a PR titled `spec: <title>`. The user merging that PR is the acceptance; `/studio:to-tickets` runs from `main` after it.
 
 <spec-template>
 
@@ -80,6 +82,10 @@ A list of testing decisions that were made. Include:
 ## Out of Scope
 
 A description of the things that are out of scope for this spec.
+
+## Architecture impact
+
+New or changed containers, outside services, main data entities or key flows. "None" if there are none.
 
 ## Open questions from the intent
 
