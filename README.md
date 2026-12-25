@@ -35,7 +35,7 @@ Claude Code only passes a parent folder's `CLAUDE.md` down into a project that i
 |---|---|
 | Spike | Throwaway branch |
 | Small change | Issue → plan mode → committed `plan.md` with acceptance criteria → failing test → code → review → PR |
-| Feature | Interview (`/studio:grill-with-docs`) → `intent.md` (`/studio:to-intent`) → `spec.md` (`/studio:to-spec`, merged as a planning PR) → vertical-slice tickets (`/studio:to-tickets`) → per ticket: plan, TDD, review against the spec, PR |
+| Feature | Interview (`/studio:grill-with-docs`) → `intent.md` (`/studio:to-intent`) → `spec.md` (`/studio:to-spec`, with `docs/architecture.md` from `/studio:architecture` when the architecture changes, merged as a planning PR) → vertical-slice tickets (`/studio:to-tickets`) → per ticket: plan, TDD, review against the spec, PR |
 
 The build loop uses the [superpowers](https://github.com/obra/superpowers) plugin (planning, TDD, verification before claiming done). Planning uses five skills vendored from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, see [notices](plugins/studio/THIRD_PARTY_NOTICES.md)).
 

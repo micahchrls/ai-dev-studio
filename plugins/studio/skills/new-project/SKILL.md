@@ -49,7 +49,7 @@ Then trim `CLAUDE.md`: if the starter generated long guidelines (Laravel Boost d
 
 - If the starter did not initialise git, run `git init -b main`.
 - Make one local commit: `chore: scaffold <name> from <starter> with studio overlay`.
-- **Ask before publishing.** Creating the GitHub repo is the user's call: offer `gh repo create <name> --public --source . --remote origin` and only run it on an explicit yes. Right after it is created, add the label the planning skills apply: `gh label create ready-for-agent --description "Spec or ticket ready for an agent" --color 0E8A16`. Pushing `main` is the user's action (the studio git guard blocks pushes to `main`), so give them the exact command instead: `git push -u origin main`.
+- **Ask before publishing.** Creating the GitHub repo is the user's call: offer `gh repo create <name> --public --source . --remote origin` and only run it on an explicit yes. Right after it is created, add the label the planning skills apply: `gh label create ready-for-agent --description "Spec or ticket ready for an agent" --color 0E8A16`. Pushing `main` is the user's action (the studio git guard blocks pushes to `main`), so give them the exact command instead: `git push -u origin main`. If they'd rather not publish yet, say that the tickets, CI and the factory start working once the project is on GitHub (`--private` works too).
 
 ## 6. Vault note
 
@@ -60,7 +60,8 @@ Create `<studio root>/vault/<Name>.md` from `vault/Templates/Project.md`: fill `
 Tell the user what was created (folder, overlay output, vault note, repo URL or the command to create it) and the next steps, in order:
 
 1. Open a new Claude Code session in the project folder. It starts in plan mode, which blocks file edits: press `Shift+Tab` to leave it, then run `/studio:setup-matt-pocock-skills` (choose GitHub Issues).
-2. Run `/studio:grill-with-docs` to interview the idea into a shared design, then `/studio:to-intent` and `/studio:to-spec`. Merge the planning PR, then run `/studio:to-tickets`.
+2. Run `/studio:grill-with-docs` to interview the idea into a shared design, then `/studio:to-intent`, `/studio:to-spec` and `/studio:architecture` (the first feature sets out the architecture). Merge the planning PR, then run `/studio:to-tickets`. Open the project's sessions in `projects/<app>/` so its hooks apply.
+   - **The factory** opens by itself in those sessions: a small live picture of the project beside the chat, or `/factory` for the full one. It is empty until `/studio:to-tickets` files the first issues; each one is then a crate that moves as its branch, plan and PR appear.
 3. Once the first slice runs locally, run `/run-skill-generator` once. It records how to launch the app, so `/verify` can check user-facing changes before each PR.
 
 A new session matters: it loads the project's own `CLAUDE.md`, `.claude/settings.json` and Boost/Expo tooling, which this session cannot see.
