@@ -6,7 +6,7 @@ The shared workflow of the AI dev studio, installable in any Claude Code setup.
 
 | Piece | What it does |
 |---|---|
-| `/studio:new-project` | Scaffolds an app from the official Laravel, Next.js or Expo starter, then applies the studio overlay (agent rules in `CLAUDE.md`, `.env` deny rules, PR template, Dependabot, CI), creates a vault note and hands off to discovery. Never overwrites starter files. |
+| `/studio:new-project` | Scaffolds an app from the official Laravel, Next.js, Expo or Xcode starter, then applies the studio overlay (agent rules in `CLAUDE.md`, `.env` deny rules, PR template, Dependabot, CI), creates a vault note and hands off to discovery. Never overwrites starter files. |
 | `/studio:grill-with-docs` | Interviews you about an idea until the design is clear, writing `GLOSSARY.md` terms and ADRs as decisions land. |
 | `/studio:to-intent` | Writes the discussion up as `intent/<slug>/intent.md`: problem, outcome, constraints, open questions (playbook Stage 1). |
 | `/studio:to-spec`, `/studio:to-tickets` | Turn the intent into `intent/<slug>/spec.md` (numbered requirements, flagged concerns) on a planning PR you merge, then into tracer-bullet vertical-slice tickets on GitHub Issues that link to it. |

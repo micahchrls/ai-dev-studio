@@ -14,7 +14,7 @@ import subprocess
 import sys
 
 TEST_DIRS = {"tests", "test", "__tests__", "e2e", ".maestro"}
-TEST_FILE = re.compile(r"(\.(test|spec)\.[^/]+$)|(Test\.php$)|(^test_[^/]+\.py$)|(_test\.[^/]+$)")
+TEST_FILE = re.compile(r"(\.(test|spec)\.[^/]+$)|(Test\.php$)|(Tests?\.swift$)|(^test_[^/]+\.py$)|(_test\.[^/]+$)")
 BASE_REFS = ("main", "origin/main", "master", "origin/master")
 
 
