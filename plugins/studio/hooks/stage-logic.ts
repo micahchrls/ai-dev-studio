@@ -53,6 +53,11 @@ const slugsOf = (files: string[]) => {
   return [...slugs].sort()
 }
 
+/** Not every feature has screens; /studio:to-spec asks for the design when one does. */
+const DESIGN = '/studio:design if screens change, else /studio:to-spec'
+/** /studio:design writes design.md once the mockup is approved. */
+const APPROVE = 'Click through the mockup and approve it, or say what to change'
+
 const featureOf = (path: string) => /^intent\/([^/]+)\//.exec(path)?.[1] ?? null
 
 /** The open PR of a ticket, by its branch's name: `<issue>-<slug>`. */
@@ -104,8 +109,9 @@ export function decide(s: Signals): Stage {
     if (has(work, slug, 'design.md')) {
       return at(2, slug, `intent/${slug}/design.md on ${s.branch}, no spec yet`, '/studio:to-spec')
     }
+    if (has(work, slug, 'mockup.html')) return at(2, slug, `intent/${slug}/mockup.html on ${s.branch}, no design.md yet`, APPROVE)
     if (has(work, slug, 'intent.md')) {
-      return at(1, slug, `intent/${slug}/intent.md on ${s.branch}, no design.md`, '/studio:to-spec')
+      return at(1, slug, `intent/${slug}/intent.md on ${s.branch}, no design.md`, DESIGN)
     }
     return at(1, slug, `${s.branch}, no intent.md yet`, '/studio:to-intent')
   }
@@ -150,8 +156,8 @@ export function decide(s: Signals): Stage {
   if (drafted && has(work, drafted, 'design.md')) {
     return at(2, drafted, `intent/${drafted}/design.md, no spec yet`, '/studio:to-spec')
   }
-  // Not every feature has screens to design: /studio:to-spec asks for the design when this one does.
-  if (drafted) return at(1, drafted, `intent/${drafted}/intent.md (draft), no design.md`, '/studio:to-spec')
+  if (drafted && has(work, drafted, 'mockup.html')) return at(2, drafted, `intent/${drafted}/mockup.html, no design.md yet`, APPROVE)
+  if (drafted) return at(1, drafted, `intent/${drafted}/intent.md (draft), no design.md`, DESIGN)
 
   const unmerged = features.find(sl => has(work, sl, 'spec.md') && !has(s.baseIntent, sl, 'spec.md'))
   if (unmerged) {

@@ -36,7 +36,7 @@ describe('decide', () => {
 
   test('a draft intent on main is waiting for its spec', () => {
     const stage = decide({ ...prepLog, workIntent: ['intent/onboarding/intent.md'] })
-    expect([stage.phase, stage.feature, stage.next]).toEqual([1, 'onboarding', '/studio:to-spec'])
+    expect([stage.phase, stage.feature, stage.next]).toEqual([1, 'onboarding', '/studio:design if screens change, else /studio:to-spec'])
   })
 
   test('a design without a spec is in Spec + design, on main and on its spec branch', () => {
@@ -47,6 +47,17 @@ describe('decide', () => {
     ] as const) {
       const stage = decide({ ...designed, branch })
       expect([stage.phase, stage.feature, stage.evidence, stage.next]).toEqual([2, 'onboarding', evidence, '/studio:to-spec'])
+    }
+  })
+
+  test('a mockup without a design.md waits for your OK', () => {
+    const mocked = { ...prepLog, workIntent: ['intent/onboarding/intent.md', 'intent/onboarding/mockup.html'] }
+    for (const [branch, evidence] of [
+      ['main', 'intent/onboarding/mockup.html, no design.md yet'],
+      ['spec/onboarding', 'intent/onboarding/mockup.html on spec/onboarding, no design.md yet'],
+    ] as const) {
+      const stage = decide({ ...mocked, branch })
+      expect([stage.phase, stage.feature, stage.evidence, stage.next]).toEqual([2, 'onboarding', evidence, 'Click through the mockup and approve it, or say what to change'])
     }
   })
 

@@ -27,7 +27,7 @@ This skill writes files, so plan mode must be off. Write no app code and don't c
 - `GLOSSARY.md`: its terms are the words on screen.
 - The project's own design rules: `.claude/rules/`, `docs/adr/`, `CLAUDE.md`.
 - In an existing app, the screens next to the new ones: their colors, type, spacing, components and navigation. The mockup must look like the same app.
-- In a new app, ask the user for one or two apps or sites whose look they like, and why. For an iPhone or Android app, start from the platform's standard layouts.
+- In a new app, ask the user for one or two apps, sites or objects whose look they like, and what they like about it. For an iPhone or Android app, start from the platform's standard layouts.
 
 ## 2. Agree on the screens
 
@@ -36,6 +36,13 @@ Show the user, in the chat:
 1. Every screen, with a short name and the one thing a person does there.
 2. How they move between the screens, starting from where they arrive.
 3. The one or two parts with the most riding on them, where you will show two options. Everything else gets one standard layout.
+4. The look, in a new app (an existing app already has one, so the mockup keeps it):
+   - **Direction:** a named style or a real reference, and why it fits these people and this moment of use. "Clean and modern" names nothing.
+   - **Colors:** 4 to 6 hex values, each with its job.
+   - **Type:** the typeface, why this one, and 3 or 4 sizes. A phone's own typeface is a fine choice in a phone app.
+   - **The one memorable thing,** taken from the subject itself. Everything around it stays quiet.
+
+Then test the look: would it fit any other app just as well? If so, it is a default and not a choice. Change it and say what you changed.
 
 **Stop here and wait for the user's OK.** If the intent leaves something open that changes a screen, ask it now. Don't add features the intent doesn't have.
 
@@ -56,7 +63,29 @@ Write `intent/<slug>/mockup.html`:
 
 If a frontend design skill is available, use it for the look of a new app.
 
-**Check it before showing it.** Open it in a browser, click through every path, and look at each screen at its size. Fix dead buttons, sideways scrolling and cut-off text. If you have no browser, say that you haven't looked at it.
+**Check it before showing it.** Open it in a browser and judge what you see, not what you meant to build:
+
+1. Click through every path, and look at each screen at its size. Fix dead buttons, sideways scrolling and cut-off text.
+2. Go through the look you agreed line by line, and find each choice on the screen. Stated design choices often never reach the result.
+3. Squint at each screen. The main action and the most important content must stand out; related things sit together.
+4. Look for the signs of a generic AI design below. Each one stays only if the agreed look or the user's own words ask for it.
+
+If you have no browser, say that you haven't looked at it.
+
+| Sign of a generic AI design | Do this instead |
+|---|---|
+| Everything in the same rounded card with the same soft shadow | Group with space, alignment and headings. A card is for one thing a person opens or acts on as a whole |
+| Big numbers in boxes that nobody asked for | Show a number only if it changes what the person does next |
+| One of the stock palettes: purple or indigo gradients; cream with a serif and terracotta; near-black with one neon accent | The colors you agreed, each doing its job |
+| A typeface nobody chose | The typeface you agreed, at the agreed sizes |
+| Everything the same size and weight, or everything centered | One main action per screen, and sizes that follow importance |
+| An icon or emoji on every heading and list row | Icons where they are faster to read than the word |
+| Small ALL-CAPS labels above headings, `A · B · C` strings, arrows at the end of buttons | Plain headings and verbs |
+| Filler such as "Welcome back, Sarah!" or "Take control of your day" | What this screen knows and what to do next |
+| Everything fades or slides in | Motion only to show what the person's action changed |
+| Features, badges or statistics the intent doesn't have | Remove them |
+
+Removing a sign is only half of it: without the agreed look, one default is replaced by the next.
 
 ## 4. Change it until the user approves
 
@@ -96,7 +125,7 @@ Messages, warnings, notifications and voice replies that must be said this way.
 
 ## Look
 
-Colors, type and sizes that are new. "Existing styles" if there are none.
+The agreed direction, colors with their jobs, typeface and sizes, and the one memorable thing, so the build and later features keep them. "Existing styles" if nothing is new.
 
 ## Left to the build
 

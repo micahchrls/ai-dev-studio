@@ -4,7 +4,7 @@
 import type { EngineInterface as Engine } from 'claude-code'
 
 import type { Floor, Notes, Preview } from '../types'
-import { buildFloor, onProject, parseMerged, parseNotes, parseSession, parseTicketPrs, parseTickets, parseWorktrees, planPath, ticketBranch, ticketOf } from './factory-logic'
+import { buildFloor, mockupsIn, onProject, parseMerged, parseNotes, parseSession, parseTicketPrs, parseTickets, parseWorktrees, planPath, ticketBranch, ticketOf } from './factory-logic'
 import type { Github, Intents, MergedPr, SessionRecord, TicketBranch, Worktree } from './factory-logic'
 import { biggest, criteriaOf, cutDiff, isHidden, mask, parseChecks, parseCommits, parseNumstat, purposeOf, statusPaths } from './factory-preview'
 import { baseBranch, gh, git, lines, mainCheckout } from './shell'
@@ -77,12 +77,13 @@ async function readIntents($: Engine, at: string, base: string, trees: Worktree[
   const branches = lines(await git($, at, ['for-each-ref', '--format=%(refname:short)', 'refs/heads/spec']))
   const loose = branches.filter(name => name.startsWith('spec/') && !trees.some(t => t.branch === name))
   const inTree = (ref: string) => git($, at, ['ls-tree', '-r', '--name-only', ref, '--', 'intent'])
-  const [main, ...work] = await Promise.all([
+  const [main, checkouts, elsewhere] = await Promise.all([
     inTree(base),
-    ...trees.map(t => git($, t.path, ['ls-files', '--cached', '--others', '--exclude-standard', '--', 'intent'])),
-    ...loose.map(inTree),
+    Promise.all(trees.map(async t => ({ ...t, files: lines(await git($, t.path, ['ls-files', '--cached', '--others', '--exclude-standard', '--', 'intent'])) }))),
+    Promise.all(loose.map(inTree)),
   ])
-  return { base: lines(main ?? ''), work: [...new Set(work.flatMap(lines))] }
+  const work = [...checkouts.flatMap(c => c.files), ...elsewhere.flatMap(lines)]
+  return { base: lines(main ?? ''), work: [...new Set(work)], mockups: mockupsIn(checkouts) }
 }
 
 async function configDir($: Engine): Promise<string> {
