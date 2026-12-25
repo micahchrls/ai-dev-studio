@@ -185,11 +185,42 @@ describe('Product, where intents and specs are written', () => {
     expect(notes(withDocs(['intent/photos/intent.md'], [], [], [{ number: 80, branch: 'spec/photos', head: 'a', url: '' }]))).toEqual([])
   })
 
+  test('a design is one more step of the same document, until its spec is written', () => {
+    const files = ['intent/photos/intent.md', 'intent/photos/design.md', 'intent/photos/mockup.html']
+    expect(notes(withDocs(files))).toEqual(['photos: design written, no spec yet'])
+    expect(notes(withDocs([...files, 'intent/photos/spec.md']))).toEqual(['photos: spec written, no planning PR yet'])
+    expect(notes(withDocs(['intent/photos/intent.md', 'intent/photos/mockup.html']))).toEqual(['photos: mockup made, waits for your OK'])
+    // A small change's design belongs to its ticket, which has a box of its own.
+    expect(notes(withDocs(['intent/48-show/design.md', 'intent/48-show/plan.md']))).toEqual([])
+  })
+
+  const picture = (work: string[]) => drawFloor(buildFloor({ ...prepLog, github: { tickets: [], prs: [] }, intents: { base: [], work } }), null).map(t => t.source).join('')
+  const mocked = ['intent/photos/intent.md', 'intent/photos/mockup.html']
+
+  test('a design has a sheet of its own, with a phone on it, from the mockup until the spec', () => {
+    for (const [work, kind] of [
+      [['intent/photos/intent.md'], 'intent'],
+      [mocked, 'design'],
+      [[...mocked, 'intent/photos/design.md'], 'design'],
+      [[...mocked, 'intent/photos/design.md', 'intent/photos/spec.md'], 'spec'],
+    ] as const) {
+      const drawn = picture([...work])
+      expect(['intent', 'design', 'spec'].filter(k => drawn.includes(`id="doc-${k}"`))).toEqual([kind])
+    }
+  })
+
+  test("the designer's screen shows a mockup only while one is in the works", () => {
+    expect([picture(['intent/photos/intent.md']).includes('class="mock"'), picture(mocked).includes('class="mock"')]).toEqual([false, true])
+    // The desk itself is always there, and whoever sits at it is no session.
+    expect(STAFF.filter(s => s.isDesigning).length).toBe(1)
+    expect(floorText(buildFloor({ ...prepLog, sessions: [], intents: { base: [], work: mocked } }))).toContain('No sessions are open')
+  })
+
   test('its sign and the text count documents, and tickets never stand there', () => {
     const floor = withDocs(['intent/photos/intent.md'], [], [{ ...spec(), number: 81, branch: 'spec/export' }])
     expect(countAt('product', floor)).toBe(2)
-    expect(floorText(floor)).toContain('Product: export (planning PR #81: checks pass, waits for your merge), photos (intent written, no spec yet)')
-    expect(drawFloor(floor, null).map(t => t.source).join('')).toContain('Product · 2')
+    expect(floorText(floor)).toContain('Product & Design: export (planning PR #81: checks pass, waits for your merge), photos (intent written, no spec yet)')
+    expect(drawFloor(floor, null).map(t => t.source).join('')).toContain('Product &amp; Design · 2')
     expect(toGo(floor)).toBe(toGo(withDocs([])))
   })
 
@@ -218,9 +249,9 @@ describe('Product, where intents and specs are written', () => {
 })
 
 test('every department has its sign with its count, in the order work flows', () => {
-  expect(STATIONS.map(s => s.label)).toEqual(['Product', 'Intake', 'Planning', 'Engineering', 'Review', 'QA', 'Release'])
+  expect(STATIONS.map(s => s.label)).toEqual(['Product & Design', 'Intake', 'Planning', 'Engineering', 'Review', 'QA', 'Release'])
   const drawn = drawFloor(crowdedFloor(), null).map(t => t.source).join('')
-  for (const sign of ['Product · 3', 'Intake · 12', 'Planning · 5', 'Engineering · 5', 'Review · 5', 'QA · 5', 'Release · 99', 'Lounge · 8']) expect([sign, drawn.includes(`>${sign}</text>`)]).toEqual([sign, true])
+  for (const sign of ['Product &amp; Design · 3', 'Intake · 12', 'Planning · 5', 'Engineering · 5', 'Review · 5', 'QA · 5', 'Release · 99', 'Lounge · 8']) expect([sign, drawn.includes(`>${sign}</text>`)]).toEqual([sign, true])
   for (const old of ['Queue', 'Plan ', 'Build', 'CI', 'Shipped', 'Break room']) expect([old, drawn.includes(`>${old.trim()} ·`)]).toEqual([old, false])
 })
 
@@ -1175,11 +1206,28 @@ test('Product tells which documents are being written, and links their PR', asyn
   m.answers = { 'ls-files --cached --others --exclude-standard -- intent': 'intent/export/intent.md\n' }
   await $.command.run(FACTORY)
   const row = await $.ui.mount({ ...ROW, surface: 'desktop' })
-  expect((await row.find({ type: 'Button', text: /^Product:/ }))?.props.label).toBe('Product: 2 documents, 0 sessions')
+  expect((await row.find({ type: 'Button', text: /^Product & Design:/ }))?.props.label).toBe('Product & Design: 2 documents, 0 sessions')
   await row.press({ key: 'go-product' })
   const texts = (await row.findAll({ type: 'Text' })).map(t => t.text)
-  for (const want of ['Product · 2', 'export', 'Intent written, no spec yet', 'photos', 'Planning PR #80: checks not started']) expect(texts).toContain(want)
+  for (const want of ['Product & Design · 2', 'export', 'Intent written, no spec yet', 'photos', 'Planning PR #80: checks not started']) expect(texts).toContain(want)
   expect((await row.find({ type: 'Link' }))?.props.href).toBe('https://github.com/me/p/pull/80')
+  await row.unmount()
+})
+
+test('the mockup of a design opens from its document, from the checkout it is in', async ($, on) => {
+  mock.clock(on)
+  const m = machine(on)
+  m.answers = {
+    'worktree list --porcelain': `worktree ${DIR}\nHEAD a\nbranch refs/heads/main\n\nworktree ${DIR}-photos\nHEAD b\nbranch refs/heads/spec/photos\n`,
+    'ls-files --cached --others --exclude-standard -- intent': 'intent/photos/intent.md\nintent/photos/mockup.html\nintent/export/intent.md\n',
+  }
+  await $.command.run(FACTORY)
+  const row = await $.ui.mount({ ...ROW, surface: 'desktop' })
+  await row.press({ key: 'go-product' })
+  const buttons = (await row.findAll({ type: 'Button' })).map(b => b.props.label).filter(l => l === 'Open the mockup')
+  expect(buttons.length).toBe(1)
+  await row.press({ key: 'mockup-photos' })
+  expect(m.opened).toEqual([`${DIR}-photos/intent/photos/mockup.html`])
   await row.unmount()
 })
 

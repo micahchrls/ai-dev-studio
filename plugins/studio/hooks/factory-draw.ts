@@ -206,7 +206,7 @@ function standing(id: Station, floor: Floor): { c: Crate; x: number; y: number; 
   })
 }
 
-/** The documents in Product that are drawn, along the belt. The manager asks after the last one. */
+/** The documents in Product & Design that are drawn, along the belt. The manager asks after the last one. */
 function shelved(floor: Floor): { d: Doc; x: number; y: number }[] {
   const [x, y] = GROUND.product
   const shown = docsAt(floor).slice(0, DOCS_SHOWN)
@@ -245,10 +245,14 @@ function crate(c: Crate, x: number, y: number, z: number): string {
   )
 }
 
-/** An intent or a spec: a sheet of paper standing on the belt, its kind on its heading. */
+/** An app's screen in outline, 17 by 28: a picture, a line of text and a button. */
+const PHONE = `<rect class="monitor" width="17" height="28" rx="3"/><rect class="page" x="2" y="3" width="13" height="22"/><rect class="n3" x="4" y="5" width="9" height="7"/><path class="print" d="M4 15h9"/><rect class="design" x="4" y="19" width="9" height="4"/>`
+
+/** An intent, a design or a spec: a sheet of paper standing on the belt, its kind on its heading. A design shows a screen. */
 function paper(kind: Doc['kind'], x: number, y: number): string {
-  const lines = [24, 31, 38, 45].map((v, i) => `M7 ${v}h${[30, 26, 30, 17][i]}`).join('')
-  const sheet = part(`doc-${kind}`, `${block('sheets', -22, -5, 0, 44, 9, 54)}<g transform="${wall(-22, 4, 54)}"><path class="page" d="M1 1H34L43 10V53H1z"/><path class="fold" d="M34 1V10H43z"/><rect class="${kind}" x="5" y="6" width="25" height="11" rx="2"/><path class="print" d="${lines}"/></g>`)
+  const lines = kind === 'design' ? 'M27 26h11M27 33h8M27 40h11' : [24, 31, 38, 45].map((v, i) => `M7 ${v}h${[30, 26, 30, 17][i]}`).join('')
+  const screen = kind === 'design' ? `<g transform="translate(6 21)">${PHONE}</g>` : ''
+  const sheet = part(`doc-${kind}`, `${block('sheets', -22, -5, 0, 44, 9, 54)}<g transform="${wall(-22, 4, 54)}"><path class="page" d="M1 1H34L43 10V53H1z"/><path class="fold" d="M34 1V10H43z"/><rect class="${kind}" x="5" y="6" width="25" height="11" rx="2"/><path class="print" d="${lines}"/>${screen}</g>`)
   return `<g transform="translate(${at(x, y, BELT_Z)})">${sheet}</g>`
 }
 
@@ -413,7 +417,9 @@ export function signsOf(floor: Floor): Sign[] {
     if (y > 0) return { place: id, text, lamp, x: x + 12, y: y + 134, z: 0, width }
     // Over the middle of its boxes as seen on screen; the wall's visible part ends right of Engineering.
     const middle = id === 'product' ? x - 66 : x - 100
-    return { place: id, text, lamp, x: Math.min(middle - width / 2, 500 - width), y: WALL_Y, z: 76, width }
+    // The first one hangs furthest up: any further left and it would leave the picture.
+    const first = 2 * (TOP + 4 + 76 + SIGN_HEIGHT) - WALL_Y
+    return { place: id, text, lamp, x: Math.max(first, Math.min(middle - width / 2, 500 - width)), y: WALL_Y, z: 76, width }
   })
   const resting = floor.workers.filter(w => stationOf(w, floor) === null).length
   return [...signs, { place: 'rest', text: resting > 0 ? `Lounge · ${resting}` : 'Lounge', lamp: '', x: 300, y: 604, z: 0, width: 176 }]
@@ -481,6 +487,10 @@ function mug(x: number, y: number, z: number): string {
   )
 }
 
+/** A desk with a screen on it. */
+const DESK = () => part('desk', block('desk', 30, -24, 0, 44, 50, 14) + block('dark', 50, -19, 14, 8, 5, 6) + block('dark', 34, -20, 19, 40, 5, 32))
+const DESK_SCREEN = `<g transform="${wall(34, -15, 51)}"><rect class="screen" x="3" y="3" width="34" height="26" rx="2"/>`
+
 /** What the creature works on, in front of it. */
 const WORK: Record<Job, string> = {
   plan:
@@ -496,8 +506,8 @@ const WORK: Record<Job, string> = {
     hand('sketch', `<path class="pencil" d="M${at(18, 24, 24)}L${at(42, 6, 20)}"/>`),
   // Writes code at a desk, and stops now and then for a sip of coffee.
   build:
-    part('desk', block('desk', 30, -24, 0, 44, 50, 14) + block('dark', 50, -19, 14, 8, 5, 6) + block('dark', 34, -20, 19, 40, 5, 32)) +
-    `<g transform="${wall(34, -15, 51)}"><rect class="screen" x="3" y="3" width="34" height="26" rx="2"/>` +
+    DESK() +
+    DESK_SCREEN +
     CODE.map(([x, y, width, cls], i) => `<path class="code ${cls}" style="animation-delay:${n1(i * 0.45)}s" d="M${x} ${y}h${width}"/>`).join('') +
     `</g>` +
     `<path class="keys" transform="${flat(14)}" d="M38-10V10M43-10V10M48-10V10"/>` +
@@ -632,15 +642,28 @@ const STAFF_BODY = part(
 )
 const WATERING = `<g class="pour">${block('clay', 4, 20, 18, 16, 8, 9)}<path class="spout" d="M${at(26, 24, 24)}l11 5"/>${block('can', 16, 18, 19, 12, 12, 11)}</g>`
 
-/** Two who meet at the table, too far from the manager's stops for their bubbles to touch his, and one who looks after the plants. */
-export const STAFF: { x: number; y: number; isMirrored?: boolean; isWatering?: boolean }[] = [
+/** Two who meet at the table, too far from the manager's stops for their bubbles to touch his, one who looks after the plants, and the designer. */
+export const STAFF: { x: number; y: number; isMirrored?: boolean; isWatering?: boolean; isDesigning?: boolean }[] = [
   { x: 704, y: 318 },
   { x: 794, y: 262, isMirrored: true },
   { x: -206, y: -78, isWatering: true },
+  { x: -192, y: 58, isDesigning: true },
 ]
 const CREW_SCALE = 0.95
 const crew = (x: number, y: number, look: string, isMirrored = false, cls = 'crew') =>
   `<g class="${cls}" transform="translate(${at(x, y)})scale(${isMirrored ? -CREW_SCALE : CREW_SCALE} ${CREW_SCALE})">${look}</g>`
+/** At a desk in a beret. The screen shows a mockup while a design is in the works, and is dark otherwise. */
+const designer = (s: (typeof STAFF)[number], isInTheWorks: boolean) =>
+  crew(
+    s.x,
+    s.y,
+    STAFF_BODY +
+      part('beret', block('nightcap', -17, -22, 39, 34, 44, 5)) +
+      DESK() +
+      DESK_SCREEN +
+      (isInTheWorks ? `<g class="mock"><g transform="translate(5 5)scale(.78)">${PHONE}</g><g transform="translate(21 5)scale(.78)">${PHONE}</g></g>` : '') +
+      `</g><g class="${isInTheWorks ? 'typing' : 'resting'}">${block('clay', 4, 20, 15, 24, 8, 7)}</g>`,
+  )
 const staff = (s: (typeof STAFF)[number]) => crew(s.x, s.y, STAFF_BODY + (s.isWatering ? WATERING : ''), s.isMirrored)
 
 // ---- Who stands where ----------------------------------------------------------
@@ -946,7 +969,7 @@ export const STYLE = `
 .ruler{stroke:#f3c969;stroke-width:4}.pencil.p0{stroke:#e0593f;stroke-width:2.6}.pencil.p1{stroke:#f6c235;stroke-width:2.6}.pencil.p2{stroke:#6fa45e;stroke-width:2.6}.cup{fill:#8fb4c9;stroke:#39434a;stroke-width:1}.bulb{fill:#ffe066;stroke:#39434a;stroke-width:2}.rays{stroke:#ffc021;stroke-width:3;stroke-linecap:round}.bulbfoot{stroke:#39434a;stroke-width:3;stroke-linecap:round}.scrap{fill:#fffdf6;stroke:#9aa6a0}
 .pass{fill:none;stroke:#2f9e44;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100}.specs{fill:#cdeaf6;fill-opacity:.35;stroke:#1f1a17;stroke-width:2.4;stroke-linejoin:round}.toolbar{fill:none;stroke:#39434a;stroke-width:3}.bar{fill:#ff8f7f}.b1{fill:#ff6b57}.b2{fill:#ffd65c}.b3{fill:#6fe07d}
 .blanket{fill:#5b8fb0}.hem{stroke:#fff;stroke-opacity:.6;stroke-width:3}.nightcap{fill:#7d6bb5}.pom{fill:#fff}.leaves{fill:#5c9a4f}.water{fill:#a9dcf2;fill-opacity:.85;stroke:#6fa9c4}.bubble{fill:#fff}.shelf{stroke:#6b4a33;stroke-width:3}.rug{fill:#c96f5a}.plateware{fill:#fff;stroke:#9aa6a0}.biscuit{fill:#b9793c}
-.page{fill:#fffdf6}.fold{fill:#d9d3c0}.intent{fill:#ffc93c}.spec{fill:#3d7fb8}.persona{fill:none;stroke:#39434a;stroke-width:3;stroke-linecap:round}
+.page{fill:#fffdf6}.fold{fill:#d9d3c0}.intent{fill:#ffc93c}.design{fill:#e0719a}.spec{fill:#3d7fb8}.persona{fill:none;stroke:#39434a;stroke-width:3;stroke-linecap:round}
 .leaving{opacity:0;animation:leaving 5s ease-in-out both}@keyframes leaving{0%{opacity:1;transform:none}85%{opacity:1;transform:translate(198px,114px)}to{opacity:0;transform:translate(220px,127px)}}
 .flag{fill:#fff;stroke:#39434a;stroke-width:2}.letter{fill:#1c2529}.call circle{fill:#e8590c}.call text,.name{fill:#fff}.no{fill:#2a1c0b}
 .balloon{fill:#fffefa;stroke:#39434a;stroke-width:2;stroke-linejoin:round}.said{fill:#1c2529}
@@ -1009,7 +1032,7 @@ export function stylesFor(body: string): string {
 export function describe(floor: Floor): string {
   const waiting = floor.workers.filter(w => w.state === 'waiting').length
   const busy = floor.workers.filter(w => w.state === 'busy').length
-  return `Factory floor for ${floor.project}: ${docsAt(floor).length} documents in Product, ${toGo(floor)} tickets on the belt, ${floor.shipped} shipped, ${busy} sessions working, ${waiting} waiting for you.`
+  return `Factory floor for ${floor.project}: ${docsAt(floor).length} documents in Product & Design, ${toGo(floor)} tickets on the belt, ${floor.shipped} shipped, ${busy} sessions working, ${waiting} waiting for you.`
 }
 
 /** The sessions with no crate in hand: asleep, or busy with something that has no ticket. */
@@ -1104,6 +1127,10 @@ function scene(floor: Floor, picked: Place | null): { pieces: Piece[]; moves: Mo
     }
     for (const a of cast) {
       if (a.station !== null && ids.includes(a.station)) around(actor(a), a.x, a.y, 84 * a.scale + 6, 125 * a.scale, 50 * a.scale)
+    }
+    if (row === 0) {
+      const isInTheWorks = docsAt(floor).some(d => d.kind === 'design')
+      for (const s of STAFF.filter(s => s.isDesigning)) around(designer(s, isInTheWorks), s.x, s.y, 82, 80, 47)
     }
     boss(row === 0 ? 0 : 1)
     for (const s of signs) if (s.z === 0 && s.place !== 'rest' && ids.includes(s.place)) hang(s)

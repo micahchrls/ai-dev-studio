@@ -26,6 +26,8 @@ function inShort(note: string, place: Station): string {
   if (note === 'plan written, no code yet') return 'Plan written, no code yet.'
   if (note === 'branch made, no plan yet') return 'No plan yet.'
   if (note === 'spec written, no planning PR yet') return 'Spec written, no PR yet.'
+  if (note === 'mockup made, waits for your OK') return 'Mockup made. The boss can look.'
+  if (note === 'design written, no spec yet') return 'Design written, no spec yet.'
   if (note === 'intent written, no spec yet') return 'Intent written, no spec yet.'
   return `In ${STATIONS.find(s => s.id === place)?.label}.`
 }

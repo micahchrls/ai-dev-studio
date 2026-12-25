@@ -92,7 +92,7 @@ export function workedLine(w: Worker, now: Date): string | null {
 
 /** The panel's empty line for a department with nothing in it. */
 const EMPTY_HERE: Record<Place, string> = {
-  product: 'No intents or specs are being written.',
+  product: 'No intents, designs or specs are being written.',
   queue: 'No tickets are waiting.',
   plan: 'No tickets are being planned.',
   build: 'No tickets are being built.',
@@ -224,11 +224,22 @@ export async function factoryTree(
     )
   }
 
-  // ---- One document in Product.
+  // ---- One document in Product & Design. Its mockup is a page on this machine, which a Link can't open.
   const document = (d: Doc) => (
     <Box flexDirection="column">
       <Text weight="semibold">{d.slug}</Text>
       <Text dimColor>{sentence(d.note)}</Text>
+      {d.mockup && e.surface === 'desktop' && (
+        <Box>
+          <Button
+            key={`mockup-${d.slug}`}
+            label="Open the mockup"
+            onPress={async () => {
+              await $.process.run(['open', d.mockup ?? ''], { timeoutMs: 5_000 })
+            }}
+          />
+        </Box>
+      )}
       {d.pr?.url && <Link href={d.pr.url} label={`Open PR #${d.pr.number}`} />}
     </Box>
   )

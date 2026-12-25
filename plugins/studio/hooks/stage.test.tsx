@@ -36,7 +36,40 @@ describe('decide', () => {
 
   test('a draft intent on main is waiting for its spec', () => {
     const stage = decide({ ...prepLog, workIntent: ['intent/onboarding/intent.md'] })
-    expect([stage.phase, stage.feature, stage.next]).toEqual([1, 'onboarding', '/studio:to-spec'])
+    expect([stage.phase, stage.feature, stage.next]).toEqual([1, 'onboarding', '/studio:design if screens change, else /studio:to-spec'])
+  })
+
+  test('a design without a spec is in Spec + design, on main and on its spec branch', () => {
+    const designed = { ...prepLog, workIntent: ['intent/onboarding/design.md', 'intent/onboarding/intent.md', 'intent/onboarding/mockup.html'] }
+    for (const [branch, evidence] of [
+      ['main', 'intent/onboarding/design.md, no spec yet'],
+      ['spec/onboarding', 'intent/onboarding/design.md on spec/onboarding, no spec yet'],
+    ] as const) {
+      const stage = decide({ ...designed, branch })
+      expect([stage.phase, stage.feature, stage.evidence, stage.next]).toEqual([2, 'onboarding', evidence, '/studio:to-spec'])
+    }
+  })
+
+  test('a mockup without a design.md waits for your OK', () => {
+    const mocked = { ...prepLog, workIntent: ['intent/onboarding/intent.md', 'intent/onboarding/mockup.html'] }
+    for (const [branch, evidence] of [
+      ['main', 'intent/onboarding/mockup.html, no design.md yet'],
+      ['spec/onboarding', 'intent/onboarding/mockup.html on spec/onboarding, no design.md yet'],
+    ] as const) {
+      const stage = decide({ ...mocked, branch })
+      expect([stage.phase, stage.feature, stage.evidence, stage.next]).toEqual([2, 'onboarding', evidence, 'Click through the mockup and approve it, or say what to change'])
+    }
+  })
+
+  test('an intent without a design says so, since /studio:to-spec asks for one when screens change', () => {
+    const drafted = { ...prepLog, workIntent: ['intent/onboarding/intent.md'] }
+    expect(decide(drafted).evidence).toBe('intent/onboarding/intent.md (draft), no design.md')
+    expect(decide({ ...drafted, branch: 'spec/onboarding' }).evidence).toBe('intent/onboarding/intent.md on spec/onboarding, no design.md')
+  })
+
+  test('a design next to a small change is not a feature waiting for a spec', () => {
+    const stage = decide({ ...prepLog, workIntent: ['intent/50-redesign-today/design.md', 'intent/50-redesign-today/plan.md'] })
+    expect([stage.phase, stage.feature]).toEqual([1, null])
   })
 
   test('a spec branch with an open planning PR waits for your merge', () => {

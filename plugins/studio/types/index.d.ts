@@ -29,10 +29,12 @@ export type Crate = {
   isToday?: boolean
 }
 
-/** An intent or a spec being written, in Product until its planning PR is merged. */
+/** An intent, a design or a spec being written, in Product & Design until its planning PR is merged. */
 export type Doc = {
   slug: string
-  kind: 'intent' | 'spec'
+  kind: 'intent' | 'design' | 'spec'
+  /** Its mockup.html on this machine, to open. */
+  mockup?: string
   note: string
   pr: { number: number; url: string } | null
   /** Its planning PR was merged just now: it is on its way out. */

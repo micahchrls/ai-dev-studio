@@ -9,7 +9,7 @@ import type { Checks } from './stage-logic'
 export type { Crate, Doc, Floor, Notes, Place, Station, Worker }
 
 export const STATIONS: { id: Station; label: string }[] = [
-  { id: 'product', label: 'Product' },
+  { id: 'product', label: 'Product & Design' },
   { id: 'queue', label: 'Intake' },
   { id: 'plan', label: 'Planning' },
   { id: 'build', label: 'Engineering' },
@@ -46,8 +46,20 @@ export function ticketOf(branch: string | null): number | null {
   return m?.[1] ? Number(m[1]) : null
 }
 
-/** Paths under intent/ on main, and in every checkout and spec branch. */
-export type Intents = { base: string[]; work: string[] }
+/** Paths under intent/ on main, and in every checkout and spec branch; and by feature, where its mockup.html is on this machine. */
+export type Intents = { base: string[]; work: string[]; mockups?: Record<string, string> }
+
+/** The mockups in the checkouts, by feature. The one on its own spec branch is the newest. */
+export function mockupsIn(checkouts: { path: string; branch: string | null; files: string[] }[]): Record<string, string> {
+  const found: Record<string, string> = {}
+  for (const { path, branch, files } of checkouts) {
+    for (const file of files) {
+      const slug = /^intent\/([^/]+)\/mockup\.html$/.exec(file)?.[1]
+      if (slug && (!found[slug] || branch === `spec/${slug}`)) found[slug] = `${path}/${file}`
+    }
+  }
+  return found
+}
 
 /** A PR's number and how its checks stand, in words. */
 function prNote(pr: TicketPr): string {
@@ -70,9 +82,14 @@ function documents(github: Github | null, intents: Intents, merged: string[]): D
   const slugs = [...new Set([...prs.keys(), ...written.filter(slug => !merged.includes(slug))])].sort()
   return slugs.map((slug): Doc => {
     const pr = prs.get(slug)
-    if (pr) return { slug, kind: 'spec', note: `planning ${prNote(pr)}`, pr: { number: pr.number, url: pr.url } }
-    if (intents.work.includes(`intent/${slug}/spec.md`)) return { slug, kind: 'spec', note: 'spec written, no planning PR yet', pr: null }
-    return { slug, kind: 'intent', note: 'intent written, no spec yet', pr: null }
+    const has = (file: string) => intents.work.includes(`intent/${slug}/${file}`)
+    const mockup = intents.mockups?.[slug]
+    const doc = { slug, pr: null, ...(mockup ? { mockup } : {}) }
+    if (pr) return { ...doc, kind: 'spec', note: `planning ${prNote(pr)}`, pr: { number: pr.number, url: pr.url } }
+    if (has('spec.md')) return { ...doc, kind: 'spec', note: 'spec written, no planning PR yet' }
+    if (has('design.md')) return { ...doc, kind: 'design', note: 'design written, no spec yet' }
+    if (has('mockup.html')) return { ...doc, kind: 'design', note: 'mockup made, waits for your OK' }
+    return { ...doc, kind: 'intent', note: 'intent written, no spec yet' }
   })
 }
 

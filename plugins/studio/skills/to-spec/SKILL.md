@@ -12,6 +12,8 @@ The spec lives in the repo, next to the intent it answers: `intent/<slug>/spec.m
 
 0. Read `intent/<slug>/intent.md` in full. Every constraint and open question in it must be answered or carried forward in the spec.
 
+0b. Read `design.md` and `mockup.html` next to it, if they exist. Every screen, state, chosen option and exact wording in them becomes part of a requirement, under the same screen names. The design is approved: don't redesign it here; a clash with the intent is an area of concern. If the feature adds screens or noticeably changes one and there is no `design.md`, stop and tell the user to run `/studio:design` first, unless they say to go on without a design.
+
 1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
 
 2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
@@ -24,13 +26,13 @@ Check with the user that these seams match their expectations.
 
 4b. Fill the spec's Architecture impact section. If the feature adds or changes a container, an outside service, a main data entity or a key flow, tell the user to run `/studio:architecture` before the planning PR, so `docs/architecture.md` changes in the same PR. In a new project, the first feature always does.
 
-5. Show the spec to the user. Once they're happy, commit `intent.md`, `spec.md`, `docs/architecture.md` (if changed) and any ADR or `GLOSSARY.md` changes on a branch `spec/<slug>`, then ask before pushing it and opening a PR titled `spec: <title>`. The user merging that PR is the acceptance; `/studio:to-tickets` runs from `main` after it.
+5. Show the spec to the user. Once they're happy, commit `intent.md`, `design.md` and `mockup.html` (if any), `spec.md`, `docs/architecture.md` (if changed) and any ADR or `GLOSSARY.md` changes on a branch `spec/<slug>`, then ask before pushing it and opening a PR titled `spec: <title>`. The user merging that PR is the acceptance; `/studio:to-tickets` runs from `main` after it.
 
 <spec-template>
 
 # Spec: <title>
 
-From: `intent/<slug>/intent.md`. Status: ready for review.
+From: `intent/<slug>/intent.md`. Design: `intent/<slug>/design.md` (or "no screens"). Status: ready for review.
 
 ## Problem Statement
 
