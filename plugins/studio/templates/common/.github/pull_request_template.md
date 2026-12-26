@@ -29,5 +29,6 @@ Spec and plan: `intent/<slug>/` <!-- Requirements covered: R1, R2. Delete for a 
 - [ ] Tests, type-check and lint pass locally and in CI
 - [ ] I read every changed test: breaking the behaviour fails it, changing only the internals doesn't
 - [ ] No secrets, `.env` values or personal data in the diff
+- [ ] `/security-review` run on this branch. Result: <!-- Nothing found, or what was found and fixed. Docs only: say so. -->
 - [ ] ADR added in `docs/adr/` if this makes a hard-to-reverse decision
 - [ ] Architecture changed (container, outside service, main entity, key flow)? `docs/architecture.md` updated in this PR

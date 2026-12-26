@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   ci:
     runs-on: ubuntu-latest
@@ -23,3 +26,11 @@ jobs:
         run: npm test --if-present
       - name: Build
         run: npm run build
+
+  audit:
+    # On its own, so a newly found problem in a package shows up without hiding the test results.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Known problems in npm packages
+        run: npm audit --package-lock-only

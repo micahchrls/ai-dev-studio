@@ -65,6 +65,7 @@ For **laravel** it also patches the starter where it would otherwise break, matc
 - `vite.config.ts`: adds `CLAUDE.md` and `.claude/**` to `fmt.ignorePatterns`, so Vite+ doesn't re-indent Boost's block or reject the overlay's JSON.
 - `composer.json`: `types:check` runs PHPStan with `--memory-limit=1G` (a default 128M `memory_limit` crashes it).
 - `.github/workflows/tests.yml`: `php-version` set to the local PHP that resolved `composer.lock`, and job env `DB_CONNECTION: sqlite`, `DB_DATABASE: ':memory:'` because CI has no database for `composer setup`'s migrate.
+- `.github/dependabot.yml` and `tests.yml`: the starter only watches GitHub Actions and never checks its packages. The overlay adds Composer and npm updates, and an `audit` job that fails when a package has a known problem.
 - Runs `php artisan boost:update --no-discover`, which appends Boost's `<laravel-boost-guidelines>` block to the new `CLAUDE.md` and rewrites it in place on every later update.
 
 If a line says "by hand", the starter changed: make that edit yourself. Then run `npm run check` and `composer ci:check` in the project and show the user the result.
