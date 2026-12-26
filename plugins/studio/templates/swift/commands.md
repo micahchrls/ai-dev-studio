@@ -8,6 +8,7 @@
 - Xcode adds new files to a target by folder, so create files on disk; don't hand-edit `project.pbxproj` for them.
 - The simulator can't prove everything: Siri, Lock Screen, HealthKit background delivery and signing need a check on a real iPhone. Say what you couldn't check.
 - Look up Apple APIs in the current docs before using them: append `.md` to a `developer.apple.com/documentation/...` URL to read it as text.
+- App Store rules: run `/studio:app-store-check` on the spec before its planning PR, and on the whole app before each TestFlight or App Store release.
 
 ## Verifying your work
 
