@@ -143,7 +143,27 @@ if [ "$STACK" = laravel ]; then
     fi
   fi
 
-  # 5e. Boost appends its guidelines block to CLAUDE.md now that it exists (idempotent on re-runs).
+  # 5e. The starter's Dependabot file only watches GitHub Actions, and its CI doesn't check packages for
+  # known problems. Add both from the studio's own templates.
+  DB="$DIR/.github/dependabot.yml"
+  if ! grep -qE 'package-ecosystem: "?composer' "$DB"; then
+    if [ "$(grep -E '^[a-z]' "$DB" | tail -n 1)" = "updates:" ]; then
+      { echo; awk '/package-ecosystem:/ { on = !/github-actions/ } on' "$TEMPLATES/laravel/.github/dependabot.yml"; } >> "$DB"
+      note ".github/dependabot.yml" "also watches Composer and npm"
+    else
+      note ".github/dependabot.yml" "unknown layout: add composer and npm by hand"
+    fi
+  fi
+  if [ -f "$TY" ] && ! grep -qF 'composer audit' "$TY"; then
+    if [ "$(grep -E '^[a-z]' "$TY" | tail -n 1)" = "jobs:" ]; then
+      { echo; awk '/^  audit:/ { on = 1 } on' "$TEMPLATES/laravel/.github/workflows/ci.yml"; } >> "$TY"
+      note ".github/workflows/tests.yml" "audit job checks packages for known problems"
+    else
+      note ".github/workflows/tests.yml" "jobs isn't the last section: add the audit job by hand"
+    fi
+  fi
+
+  # 5f. Boost appends its guidelines block to CLAUDE.md now that it exists (idempotent on re-runs).
   if [ -f "$DIR/artisan" ] && [ -d "$DIR/vendor/laravel/boost" ]; then
     if (cd "$DIR" && php artisan boost:update --no-discover --no-interaction >/dev/null 2>&1); then
       note "CLAUDE.md" "Boost guidelines added (boost:update)"
