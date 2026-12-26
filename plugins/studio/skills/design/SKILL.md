@@ -36,19 +36,39 @@ Show the user, in the chat:
 1. Every screen, with a short name and the one thing a person does there.
 2. How they move between the screens, starting from where they arrive.
 3. The one or two parts with the most riding on them, where you will show two options. Everything else gets one standard layout.
-4. The look, in a new app (an existing app already has one, so the mockup keeps it):
-   - **Direction:** a named style or a real reference, and why it fits these people and this moment of use. "Clean and modern" names nothing.
-   - **Colors:** 4 to 6 hex values, each with its job.
-   - **Type:** the typeface, why this one, and 3 or 4 sizes. A phone's own typeface is a fine choice in a phone app.
-   - **The one memorable thing,** taken from the subject itself. Everything around it stays quiet.
-
-Then test the look: would it fit any other app just as well? If so, it is a default and not a choice. Change it and say what you changed.
+4. The look. An app that has one keeps it. A new app or a redesign needs one, and step 3 says what a look is. First check whether this session has its own tool for making a Claude Design (an artifact of the type Design):
+   - **It has:** name three directions that differ in more than color, with one line each on why it fits these people and this moment of use. Say that you'll draw all three on a private canvas, where the user can compare them and move things by hand.
+   - **It hasn't:** say so in one line, and propose one look here with its four parts.
 
 **Stop here and wait for the user's OK.** If the intent leaves something open that changes a screen, ask it now. Don't add features the intent doesn't have.
 
 Use these names everywhere from now on: in the mockup, `design.md`, the spec and the tickets.
 
-## 3. Build the mockup
+## 3. Choose the look
+
+Only for a new app or a redesign. Otherwise go to step 4.
+
+A look has four parts:
+
+- **Direction:** a named style or a real reference, and why it fits. "Clean and modern" names nothing.
+- **Colors:** 4 to 6 hex values, each with its job.
+- **Type:** the typeface, why this one, and 3 or 4 sizes. A phone's own typeface is a fine choice in a phone app.
+- **The one memorable thing,** taken from the subject itself. Everything around it stays quiet.
+
+Test each look: would it fit any other app just as well? If so, it is a default and not a choice. Change it. If a frontend design skill is available, use it here.
+
+If the look was already agreed in the chat in step 2, go to step 4. Do the same if the user would rather not use Claude Design: agree on one look in the chat. Otherwise, compare the looks in Claude Design:
+
+1. Make one new, private design. Title it `<app>: looks`.
+2. Draw the two screens with the most riding on them in each look: one row per look, titled with its direction. Use the same content and the same real wording in every row, so that only the look differs. Pictures of the screens are enough: no links and no extra states.
+3. Go through the signs of a generic AI design in step 4, and fix what you find.
+4. Give the user the link. They choose a look, or parts of several, and can change it on the canvas by hand. **Stop and wait.**
+5. Read the design again, because it now holds their changes. Tell them what they chose and each change you found, so they can correct you.
+6. Write the four parts of the final look in the chat. Step 4 builds from them.
+
+The canvas is finished once the look is chosen. The mockup is still built in the repo, because the screens on a canvas don't share what a person enters on one of them, and the build needs a file that opens without Claude. Leave the canvas link out of the repo: it is private.
+
+## 4. Build the mockup
 
 Write `intent/<slug>/mockup.html`:
 
@@ -60,8 +80,6 @@ Write `intent/<slug>/mockup.html`:
 - The two options side by side or behind a switch, labeled A and B.
 - Real wording, not lorem ipsum. Made-up people and data only: the repo may be public.
 - Text contrast of at least 4.5:1, touch targets of at least 44 px, and nothing that is told by color alone.
-
-If a frontend design skill is available, use it for the look of a new app.
 
 **Check it before showing it.** Open it in a browser and judge what you see, not what you meant to build:
 
@@ -87,15 +105,13 @@ If you have no browser, say that you haven't looked at it.
 
 Removing a sign is only half of it: without the agreed look, one default is replaced by the next.
 
-## 4. Change it until the user approves
+## 5. Change it until the user approves
 
 Open it for the user, or give them the path. Ask which options they choose and what feels wrong. Change the same file and check it again. Repeat until they say it is approved; only the user approves it.
 
-If they would rather move things by hand or comment on the screens, the mockup can be made in [Claude Design](https://academy.claude.com/tutorials/using-claude-design-for-prototypes-and-ux) instead. Once it's approved, they export it as one web page (Share > Export) and it is saved as `mockup.html`, so the repo stays the source of truth.
+## 6. Write it down
 
-## 5. Write it down
-
-Remove the options that weren't chosen from `mockup.html`, then check it again as in step 3: this is the file the build follows, and removing parts can break it. Then write `intent/<slug>/design.md`:
+Remove the options that weren't chosen from `mockup.html`, then check it again as in step 4: this is the file the build follows, and removing parts can break it. Then write `intent/<slug>/design.md`:
 
 <design-template>
 
@@ -139,7 +155,7 @@ For the spec to answer or carry forward.
 
 Keep it to what a reader can't see in the mockup. Where the two disagree, `design.md` is right: fix the mockup.
 
-## 6. Hand over
+## 7. Hand over
 
 Tell the user what was chosen, what is still open, and the next command:
 
