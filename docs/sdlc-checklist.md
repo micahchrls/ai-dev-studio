@@ -40,6 +40,7 @@ You hold every role the playbook names (product owner, policy owner, tech lead, 
 
 Checked against Apple's pages in December 2026. Check them again before a release.
 
+- **App Store rules, twice:** `/studio:app-store-check` on the spec (phase 2, before the planning PR) and on the whole app (phase 9, before each release). It reads Apple's current pages and reports blockers first; it changes nothing.
 - **Verify on a real iPhone.** The simulator can't prove Siri, Lock Screen or signing behaviour. With a free Apple ID an installed app [stops working after 7 days](https://developer.apple.com/support/compare-memberships/); press Run again.
 - **Before the first beta:** you join the [Apple Developer Program](https://developer.apple.com/programs/whats-included/) (99 USD a year) and accept its agreements. Claude never holds signing keys or your Apple ID.
 - **Beta (phase 9):** upload to App Store Connect, then [TestFlight](https://developer.apple.com/testflight/): up to 100 people on your own team, or up to 10,000 outside testers once the first build passes review.

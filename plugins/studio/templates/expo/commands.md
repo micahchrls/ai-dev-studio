@@ -7,6 +7,7 @@
 - Tests: `npm test` (add `jest-expo` + React Native Testing Library with the first test; Maestro for end-to-end)
 - Health check after upgrades: `npx expo-doctor`
 - Use Expo SDK APIs and Expo Router before reaching for bare React Native libraries.
+- If the app ships to iPhone: run `/studio:app-store-check` on the spec before its planning PR, and on the whole app before each TestFlight or App Store release.
 
 ## Verifying your work
 
