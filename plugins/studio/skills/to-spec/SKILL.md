@@ -26,7 +26,7 @@ Check with the user that these seams match their expectations.
 
 4b. Fill the spec's Architecture impact section. If the feature adds or changes a container, an outside service, a main data entity or a key flow, tell the user to run `/studio:architecture` before the planning PR, so `docs/architecture.md` changes in the same PR. In a new project, the first feature always does.
 
-5. Show the spec to the user. Once they're happy, commit `intent.md`, `design.md` and `mockup.html` (if any), `spec.md`, `docs/architecture.md` (if changed) and any ADR or `GLOSSARY.md` changes on a branch `spec/<slug>`, then ask before pushing it and opening a PR titled `spec: <title>`. The user merging that PR is the acceptance; `/studio:to-tickets` runs from `main` after it.
+5. Show the spec to the user. Once they're happy, commit `intent.md`, `design.md` and `mockup.html` (if any), `spec.md`, `docs/architecture.md` with `docs/architecture/` (if changed) and any ADR or `GLOSSARY.md` changes on a branch `spec/<slug>`, then ask before pushing it and opening a PR titled `spec: <title>`. The user merging that PR is the acceptance; `/studio:to-tickets` runs from `main` after it.
 
 <spec-template>
 
