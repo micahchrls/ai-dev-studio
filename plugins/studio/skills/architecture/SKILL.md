@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: "Write or update the project's architecture doc (docs/architecture.md, C4 context and containers, data model, key flows, deployment, Mermaid) from the code, ADRs and specs, then publish or refresh its interactive artifact page. Use when a planning PR changes the architecture, after a feature's last ticket merges, or when the user asks for an architecture overview."
+description: "Write or update the project's architecture doc (docs/architecture.md, C4 context and containers in draw.io, data model and key flows in Mermaid, deployment) from the code, ADRs and specs, then publish or refresh its interactive artifact page. Use when a planning PR changes the architecture, after a feature's last ticket merges, or when the user asks for an architecture overview."
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Keep one architecture document per project and one interactive page that shows it.
 
-- **`docs/architecture.md` is the source of truth** (studio ADR 0011: the repo is the truth). It uses Mermaid, which GitHub renders, and is reviewed in PRs.
+- **`docs/architecture.md` is the source of truth** (studio ADR 0011: the repo is the truth). Its overview diagrams are draw.io files next to it, in `docs/architecture/`. The rest is Mermaid. GitHub shows both, and they are reviewed in PRs.
 - **The artifact is a view** generated from that file, for you and anyone you share it with. It starts private.
 - **This doc is for people, not for Claude.** Never import it into `CLAUDE.md`: Claude reads the code itself.
 
@@ -30,14 +30,28 @@ Write only what the code, an ADR or an accepted spec shows. Something a spec pla
 
 ## 2. Write `docs/architecture.md`
 
-Use the template below. Use the glossary's terms.
+Use the template below. Use the glossary's terms. Keep the file under about 200 lines; link to ADRs rather than repeating them.
 
 **Diagrams:**
-- Use Mermaid `flowchart` for context and containers. C4-specific Mermaid syntax is experimental.
-- Use `erDiagram` for the data model and `sequenceDiagram` for flows.
+- **Context and containers:** draw.io, one file each (see below). Also the optional components diagram.
+- **Data model and flows:** Mermaid `erDiagram` and `sequenceDiagram`. They change often, and a PR shows the change line by line.
 - Label every arrow with what moves ("reads claims", "POST /orders", "enqueues"). An unlabeled arrow says nothing.
 
-Keep the file under about 200 lines; link to ADRs rather than repeating them.
+### The draw.io files
+
+Each is `docs/architecture/<name>.drawio.svg`: a picture GitHub shows, with the editable diagram inside it. The user can open the same file in draw.io and move things by hand.
+
+1. **An existing file first.** The user may have moved things. Get its diagram out, change only what the architecture changed, and keep every other id, position, size and color:
+   `drawio -x -f xml -o <scratchpad>/<name>.drawio docs/architecture/<name>.drawio.svg`
+   Make every change in that `.drawio` file, then save it with step 4. Don't edit the text of the `.drawio.svg`: the picture and the diagram inside it would stop matching.
+2. **Draw it.** Write draw.io XML and place every shape yourself. At most about 15 shapes: people at the top, then the app's own containers inside one titled frame, with the outside services around it. Each box has a short name and its tech in a smaller second line. Dashed means (planned), with a one-line legend. Database cylinders get `boundedLbl=1`, which keeps the name below the rim.
+3. **Show it.** If the draw.io connector is here (`create_diagram`), call its `get_drawio_reference` for `xml` first, then draw with it so the user sees the diagram in the chat. It answers with the finished XML: save that as `<scratchpad>/<name>.drawio`. The names and labels go to draw.io's server, which [doesn't store them](https://www.drawio.com/trust/privacy-ai-assistants/). Without the connector, or if the user wants nothing sent, write the XML to that file yourself.
+4. **Save it.** `drawio -x -f svg -e -b 10 --optimize-svg -o docs/architecture/<name>.drawio.svg <scratchpad>/<name>.drawio`. `-e` puts the editable diagram inside, and `--optimize-svg` makes the file over ten times smaller. This runs on this computer only. Keep `adaptiveColors="auto"` and set no page background: the picture then follows GitHub's light or dark mode.
+5. **Look at the result.** `drawio -x -f png -o <scratchpad>/<name>.png docs/architecture/<name>.drawio.svg`, then open the PNG: nothing cut off, no arrow through a box, no label on top of another.
+
+`drawio` is the draw.io desktop app. If it isn't on the PATH, use `/Applications/draw.io.app/Contents/MacOS/draw.io`. If the command is refused, ask the user to allow it. If it isn't installed, tell the user: `brew install --cask drawio` on a Mac, or [the download page](https://www.drawio.com/). If they'd rather not install it, draw these two as Mermaid `flowchart` in the doc and say so there. Never leave a diagram out.
+
+An existing doc whose context and containers are still Mermaid moves to draw.io the next time one of the two changes, both at once.
 
 <architecture-template>
 
@@ -54,20 +68,16 @@ One or two sentences: who uses it and for what.
 
 Who uses the system and which outside systems it talks to.
 
-```mermaid
-flowchart LR
-  user([Customer]) -- "uses, browser" --> app[<Project>]
-  app -- "sends email" --> mail[(Mail provider)]
-```
+![System context: <who and what, in one sentence>](architecture/context.drawio.svg)
+
+| Outside system | What it's for | What goes there |
+|---|---|---|
 
 ## 2. Containers
 
 Each deployable or runnable part: tech, what it owns, how they talk.
 
-```mermaid
-flowchart LR
-  web[Web app: Laravel + Inertia/React] -- "SQL" --> db[(PostgreSQL)]
-```
+![Containers: <the parts and how they connect, in one sentence>](architecture/containers.drawio.svg)
 
 | Container | Tech | Responsibility | Decided in |
 |---|---|---|---|
@@ -105,7 +115,7 @@ This needs the claude-artifacts tools (`guide`, `get_artifact`, `publish_files`)
 
 1. Call the artifacts `guide` for the topics `pages`, `design` and `diagrams` before writing the page.
 2. Build one self-contained HTML page in the session's scratchpad from `docs/architecture.md`. Match the AI Dev Studio Map's style:
-   - A hand-drawn inline SVG for the system context and containers. Artifacts don't render Mermaid, so translate each diagram into SVG.
+   - An inline SVG for the system context and containers, with the same boxes in the same places as the draw.io files. Artifacts don't render Mermaid, so translate those diagrams into SVG too.
    - Click any box to see what it is, its tech, its responsibility, and the ADR behind it.
    - A step-through player for each key flow (Back, Play, Next), highlighting each hop.
    - The data model as an SVG or a table.
@@ -120,6 +130,8 @@ This needs the claude-artifacts tools (`guide`, `get_artifact`, `publish_files`)
 The artifact starts private. Sharing it is the user's choice, made from claude.ai; never claim it is shared.
 
 ## 4. Commit
+
+The draw.io files belong to the doc: commit `docs/architecture/` with it every time.
 
 - **For a planning PR:** commit `docs/architecture.md` on the `spec/<slug>` branch with the spec.
 - **After a feature's last ticket merges** (the doc already matches `main`): republish the artifact only. Change the doc only if it has drifted from the code. If it has, commit the fix on a `docs/architecture-<date>` branch and open a PR.
